@@ -1,11 +1,13 @@
 # p2reg
 
-C++ application and scripts of the paper *<paper title>* (<authors>, <journal>, <year>): registration of a preoperative
-liver model to a single laparoscopic frame using liver zones, anatomical lines and monocular metric depth.
+C++ application and scripts of the paper *3D–2D registration for laparoscopic liver resection using surface zone labels, anatomical
+lines and monocular depth* (manuscript in preparation): registration of a preoperative liver model to a single laparoscopic frame
+using liver zones, anatomical lines and monocular metric depth.
 
 Repository: https://github.com/meimeimei1223/Laparoscopic-Liver-3D2D-Registration
 
-The repository reproduces the rows of the paper on the public DatasetEchoLiver dataset:
+The repository reproduces the rows of the paper on the public dataset of Rabbani et al.
+(DatasetEchoLiver; see [Citation](#citation)):
 
 - monocular metric depth of every frame (Depth Anything 3, DA3METRIC-LARGE),
 - initial pose (template rendering and placement, `p2reg init`),
@@ -21,8 +23,9 @@ same code with the same settings.
 - No file derived from the dataset. The scripts rebuild the frames, intrinsics and models from the official download; the few files
   that cannot be rebuilt (patient-3 frames at 1920 x 1080, the reduced liver meshes with our 3D annotation, the hand-drawn labels)
   form a data package that is shared once the dataset authors agree. [docs/DATA.md](docs/DATA.md) gives the origin of every file.
-- No model weights. [models/](models/) holds the training and prediction code of the zone and line models (trained on L3D-2K and the
-  zone labels of <paper 1>, Zenodo https://doi.org/10.5281/zenodo.24125640); the trained weights are available on request.
+- No model weights. [models/](models/) holds the training and prediction code of the zone and line models (trained on L3D-2K with
+  our six-zone surface labels, Zenodo https://doi.org/10.5281/zenodo.24125640, and fine-tuned on P2I-LReg); the trained weights are
+  available on request.
 - No BCF-FEM code (it has no licence). The FEM rows need a module that is not published ([docs/FEM.md](docs/FEM.md)).
 
 ## Requirements
@@ -72,8 +75,16 @@ external/   place of the optional FEM module (git-ignored)
 
 The code of this repository is released under the MIT licence ([LICENSE](LICENSE)); the vendored third-party code keeps its own
 licence ([THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)). Outputs of the automatic zone and line models and any model weights are
-licensed under CC BY-NC 4.0, because the training data (L3D-2K and the zone labels of <paper 1>) are CC BY-NC.
+licensed under CC BY-NC 4.0, because their training data (L3D-2K, our six-zone surface labels for L3D-2K and P2I-LReg) are CC BY-NC.
 
 ## Citation
 
-<paper citation>. Please also cite the DatasetEchoLiver dataset: <dataset citation>.
+The paper is in preparation; its reference will be added here.
+
+If you use the dataset, please cite it as its authors ask:
+
+Rabbani N, Calvet L, Espinel Y, Le Roy B, Ribeiro M, Buc E, Bartoli A (2022) A methodology and clinical dataset with ground-truth to
+evaluate registration accuracy quantitatively in computer-assisted laparoscopic liver resection. Comput Methods Biomech Biomed Eng
+Imaging Vis 10:441–450. https://doi.org/10.1080/21681163.2021.1997642
+
+Dataset page: https://encov.ip.uca.fr/ab/code_and_datasets/datasets/llr_reg_evaluation_by_lus/index.php

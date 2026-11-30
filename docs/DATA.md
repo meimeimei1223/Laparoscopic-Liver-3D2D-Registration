@@ -4,7 +4,8 @@ Everything is read from or written to the work root. Nothing derived from the da
 
 ## 1. The official dataset
 
-Download DatasetEchoLiver (<dataset citation and link>). The scripts read:
+Download DatasetEchoLiver from https://encov.ip.uca.fr/ab/code_and_datasets/datasets/llr_reg_evaluation_by_lus/index.php (Rabbani et
+al., 2022, https://doi.org/10.1080/21681163.2021.1997642). The scripts read:
 
 - `Dataset_v1p0/Dataset/Patient<N>/Lap Images/<name>.png` and `Lap Images/CameraParameters` (frames and camera parameters),
 - `Dataset_v1p0/Dataset/Patient<N>/Preoperative Model/Liver.stl` and `Tumour.stl` (liver and tumour models),
