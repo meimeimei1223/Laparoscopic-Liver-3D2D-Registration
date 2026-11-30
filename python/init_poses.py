@@ -1,4 +1,4 @@
-"""Initial poses with p2reg init.
+"""Initial poses with zlreg init.
 
 Steps: models (model file per patient from model/liver.obj + labels.json), templates (14,742 rendered templates per patient; OpenGL 4.5),
 score (every template against every frame), place (one template per frame group, placed per frame by
@@ -11,7 +11,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # p2repro, also under python -I
-from p2repro.common import GROUPS, PATIENTS, Log, Work, dump_json, load_settings, run_p2reg
+from p2repro.common import GROUPS, PATIENTS, Log, Work, dump_json, load_settings, run_zlreg
 
 ALL = 'models,templates,score,place,poses'
 
@@ -25,14 +25,14 @@ def main():
     ap.add_argument('--settings')
     a = ap.parse_args()
     S = load_settings(a.settings)
-    W, exe, steps = Work(S['work_root']), S['p2reg_exe'], a.steps.split(',')
+    W, exe, steps = Work(S['work_root']), S['zlreg_exe'], a.steps.split(',')
     os.makedirs(W.abs('init'), exist_ok=True)
     log = Log(W.abs('init/init_log.txt'))
 
     def run(args):
-        rc, sec, tail = run_p2reg(exe, args, W.root, log_file=W.abs('init/p2reg_output.txt'))
+        rc, sec, tail = run_zlreg(exe, args, W.root, log_file=W.abs('init/zlreg_output.txt'))
         if rc != 0:
-            sys.exit('p2reg %s failed (rc %s): %s' % (' '.join(args[:2]), rc, tail))
+            sys.exit('zlreg %s failed (rc %s): %s' % (' '.join(args[:2]), rc, tail))
         log('%s (%.0f s)' % (tail[:160], sec))
 
     groups = [g for g in GROUPS if g[1] in a.patients]

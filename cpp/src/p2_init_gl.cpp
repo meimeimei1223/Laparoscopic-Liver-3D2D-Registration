@@ -134,7 +134,7 @@ int render_main(int argc, char** argv) {
 
 
 int p2_init_main(int argc, char** argv) {
-    if (argc < 2) { std::fprintf(stderr, "p2reg init model|render|view|score|select ...\n"); return 2; }
+    if (argc < 2) { std::fprintf(stderr, "zlreg init model|render|view|score|select ...\n"); return 2; }
     const std::string sub = argv[1];
     if (sub == "render") return render_main(argc, argv);
     std::string name = "init-" + sub; std::vector<char*> a; a.push_back(argv[0]); a.push_back(&name[0]);

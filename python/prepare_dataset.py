@@ -4,18 +4,21 @@ Frames (configs/frames.json): rgb.png = the laparoscopic image Lap Images/<name>
 dataset (Lap Images/CameraParameters: cv2.initUndistortRectifyMap with the same matrix as new matrix, bilinear remap); K.txt =
 'fx fy cx cy W H'. The paper's files were made with OpenCV 4.13.0 for patients 1-3 and, when patient 4 was re-undistorted, with
 OpenCV 5.0.0: run the script once per OpenCV version (--patients); other versions
-change a few pixels of the remap. Patient 3 is 3840 x 2160 in the dataset; the
-paper used copies downscaled by half to 1920 x 1080 (the resizing tool was not recorded; they are files of the data package,
---pt3-1080p), undistorted here with fx, fy, cx, cy scaled by 0.5 and the distortion coefficients of the file as they are.
+change a few pixels of the remap. Patient 3 is 3840 x 2160 in the dataset; its image is halved to 1920 x 1080 with
+cv2.resize(..., interpolation=cv2.INTER_AREA), as for the model inputs (python/export_frames.py), and undistorted with fx, fy, cx,
+cy scaled by 0.5 and the distortion coefficients of the file as they are. (The paper's patient-3 rgb.png came from halved copies
+made with a tool that was not recorded. The registration reads rgb.png only for overlay images and for two silhouette options
+that the paper's rows do not use, the view border (--sil3d-fov) and the mask outline as input, so the results do not change.)
 Models: the dataset's Liver.stl and Tumour.stl become OBJ files (vertices merged when equal at 6 decimals, no coordinate change):
 <work>/models/<patient>/Liver.obj and <work>/tumor/<patient>/tumor.obj. The registration model is the liver reduced to 20,000
-triangles; patient 2 has fewer triangles and its OBJ is only re-written by Open3D. The reduced meshes of the other patients and the 3D
-annotation labels.json of every patient come from the data package (--meshes <folder>/<patient>/liver.obj, labels.json): Open3D's
-quadric decimation gives other vertices on other platforms, and the annotation belongs to those vertices.
+triangles; patient 2 has fewer triangles and its OBJ is only re-written by Open3D. Open3D's quadric decimation gives other vertices
+on other platforms and the 3D annotation belongs to the paper's vertices, so the reduced meshes of patients 1, 3 and 4 are rebuilt
+byte for byte from the official Liver.stl and the rebuild files of the data package (python/rebuild_meshes.py,
+--meshes <folder>/<patient>/rebuild.json); the 3D annotation labels.json of every patient comes from the data package as well.
 Output: <work>/inputs/<set>/DatasetEchoLiver/<patient>/{<frame>/rgb.png, <frame>/K.txt, model/liver.obj, model/labels.json,
 frame_stems.txt}, <work>/stems/<patient>/frame_stems.txt, <work>/tumor/<patient>/tumor.obj, <work>/models/<patient>/.
-usage: python python/prepare_dataset.py --pt3-1080p <folder> --meshes <folder> --patients echoPt1 echoPt2 echoPt3   (OpenCV 4.13.0, open3d 0.19.0)
-       python python/prepare_dataset.py --pt3-1080p <folder> --meshes <folder> --patients echoPt4                     (OpenCV 5.0.0)
+usage: python python/prepare_dataset.py --meshes <package>/meshes --patients echoPt1 echoPt2 echoPt3   (OpenCV 4.13.0, open3d 0.19.0)
+       python python/prepare_dataset.py --meshes <package>/meshes --patients echoPt4                     (OpenCV 5.0.0)
 """
 import argparse
 import json
@@ -30,6 +33,7 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # p2repro, also under python -I
 from p2repro.common import PATIENTS, REPO, Work, load_settings
+from rebuild_meshes import rebuild
 
 
 def camera(path, scale=1.0):
@@ -64,8 +68,7 @@ def stl_to_obj(stl, obj):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('--pt3-1080p', required=True, help='folder with the 1920 x 1080 images of patient 3 (<name>.png), from the data package')
-    ap.add_argument('--meshes', required=True, help='folder with <patient>/liver.obj (reduced, patients 1, 3, 4) and <patient>/labels.json')
+    ap.add_argument('--meshes', required=True, help='folder with <patient>/rebuild.json (patients 1, 3, 4) and <patient>/labels.json')
     ap.add_argument('--set', default='frames', help='name of the input set that gets the frames and models')
     ap.add_argument('--patients', nargs='+', default=PATIENTS)
     ap.add_argument('--settings')
@@ -83,8 +86,10 @@ def main():
         mx, my = cv2.initUndistortRectifyMap(K, dist, None, K, (1920, 1080), cv2.CV_32FC1)
         kline = '%.6f %.6f %.6f %.6f %d %d' % (K[0, 0], K[1, 1], K[0, 2], K[1, 2], 1920, 1080)
         for i, name in enumerate(names[pt]):
-            src = '%s/%s.png' % (a.pt3_1080p, name) if N == 3 else '%s/Lap Images/%s.png' % (pdir, name)
+            src = '%s/Lap Images/%s.png' % (pdir, name)
             raw = cv2.imread(src)
+            if raw is not None and N == 3 and raw.shape[:2] == (2160, 3840):
+                raw = cv2.resize(raw, (1920, 1080), interpolation=cv2.INTER_AREA)
             if raw is None or raw.shape[:2] != (1080, 1920):
                 sys.exit('missing or not 1920 x 1080: ' + src)
             fd = '%s/%s/%06d' % (out, pt, i)
@@ -102,15 +107,18 @@ def main():
         stl_to_obj(pdir + '/Preoperative Model/Liver.stl', md + '/Liver.obj')
         stl_to_obj(pdir + '/Preoperative Model/Tumour.stl', W.abs(W.tumor(pt)))
         os.makedirs('%s/%s/model' % (out, pt))
-        reduced = '%s/%s/liver.obj' % (a.meshes, pt)
-        if not os.path.exists(reduced):
+        spec = '%s/%s/rebuild.json' % (a.meshes, pt)
+        if os.path.exists(spec):
+            with open('%s/%s/model/liver.obj' % (out, pt), 'wb') as fh:
+                fh.write(rebuild(pdir + '/Preoperative Model/Liver.stl', json.load(open(spec, encoding='utf-8'))))
+        else:
             import open3d as o3d
             mesh = o3d.io.read_triangle_mesh(md + '/Liver.obj')
             if len(mesh.triangles) > 20000:
-                sys.exit('%s: the reduced mesh of the paper comes from the data package (%s)' % (pt, reduced))
+                sys.exit('%s: the reduced mesh of the paper is rebuilt from the data package (%s)' % (pt, spec))
             reduced = md + '/Liver_decimated.obj'
             o3d.io.write_triangle_mesh(reduced, mesh, write_ascii=False)
-        shutil.copyfile(reduced, '%s/%s/model/liver.obj' % (out, pt))
+            shutil.copyfile(reduced, '%s/%s/model/liver.obj' % (out, pt))
         shutil.copyfile('%s/%s/labels.json' % (a.meshes, pt), '%s/%s/model/labels.json' % (out, pt))
         print('%s: %d frames, models -> %s' % (pt, len(names[pt]), out), flush=True)
 

@@ -63,7 +63,6 @@ struct Labels3DResult {
     std::vector<int> gbBed, falciform;
     long regionHist[kNumClass3 + 1] = {0};
     long labels8Hist[kNumClass + 1] = {0};
-    double centroid[3] = {0, 0, 0};
     int regionRimVersion = 0;
 };
 

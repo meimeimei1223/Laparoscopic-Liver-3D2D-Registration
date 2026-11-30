@@ -161,7 +161,6 @@ bool loadLabels3D(const std::string& jsonPath, int objNV, Labels3DResult& out, s
     if (!r4) readIndexSet(J["gb_bed"], out.gbBed);
     if (!r4) readIndexSet(J["falciform"], out.falciform);
     if (r4) for (uint8_t v : out.region) if (v > 5) { setErr3(err, "labels_region has values other than 0..5: " + jsonPath); out.err = err ? *err : ""; return false; }
-    const JsonValue& c = J["centroid"]; if (c.isArr() && c.size() >= 3) for (int k = 0; k < 3; ++k) out.centroid[k] = c[k].asNum();
     if (out.nV <= 0) out.nV = (int)out.region.size();
     std::string problems;
     if ((int)out.region.size() != out.nV) problems += fmt("labels_region length %zu != n_vertices %d; ", out.region.size(), out.nV);

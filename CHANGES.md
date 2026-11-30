@@ -11,3 +11,9 @@
   frame was run again separately with the same settings. The outputs are identical: the only such frame in the paper's rows is
   echoPt2/000019 of the two rows with labels predicted before fine-tuning. In the check of `raw_VdomSilDom_raw`, all 46 final
   poses equal those of the paper, this frame included.
+- Patient 3 frames (`python/prepare_dataset.py`): `rgb.png` is made from the official 3840 x 2160 image halved with
+  `cv2.resize(..., interpolation=cv2.INTER_AREA)`, the same rule as for the model inputs. The working code used halved copies made
+  with a tool that was not recorded, so the pixels differ (by up to 28 of 255). No result reads them: the registration reads
+  `rgb.png` only for overlay images and for two silhouette options that the paper's rows do not use. In a rerun of
+  `hand_Vdom_raw` for all 25 frames of patients 1, 3 and 4 from the data package and the official download, all final poses equal
+  those of the paper.

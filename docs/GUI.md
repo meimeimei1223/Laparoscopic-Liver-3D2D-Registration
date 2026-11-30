@@ -1,16 +1,16 @@
 # Graphical interface (quick start)
 
-The interface runs exactly the commands of the command line (`p2reg row ag`, `p2reg row reg`, `p2reg view pose`) with the settings of
+The interface runs exactly the commands of the command line (`zlreg row ag`, `zlreg row reg`, `zlreg view pose`) with the settings of
 `config/paths.json`, so a row-frame registered in the interface gives the same pose file as the command line.
 
 ## Start
 
 ```
-build/bin/p2reg.exe gui                      (reads <work root>/config/paths.json)
-build/bin/p2reg.exe gui --paths <file>       (another settings file, relative to the work root)
+build/bin/zlreg.exe gui                      (reads <work root>/config/paths.json)
+build/bin/zlreg.exe gui --paths <file>       (another settings file, relative to the work root)
 ```
 
-The work root is the folder given to CMake (`-DP2_WORK_ROOT`) or the environment variable `P2_WORK_ROOT`. It must already hold the
+The work root is the folder given to CMake (`-DZLREG_WORK_ROOT`) or the environment variable `ZLREG_WORK_ROOT`. It must already hold the
 inputs, the depth files, the dominant-zone rules and the initial poses (steps 1-3 of [REPRODUCE.md](REPRODUCE.md)),
 and `config/paths.json` (a copy of `configs/paths.json`; `python/register.py` makes it on its first run).
 
@@ -28,5 +28,5 @@ Every command, its console output and the log (`gui_log.txt`) are written to the
 
 ## Scripted run
 
-`p2reg gui --auto "frame=echoPt1/000000;input=hand;depth=raw;arm=V;gpu=1;out=gui/test;shots=gui/test/shots"` presses the three
+`zlreg gui --auto "frame=echoPt1/000000;input=hand;depth=raw;arm=V;gpu=1;out=gui/test;shots=gui/test/shots"` presses the three
 buttons in order, saves a screenshot after each step and closes the window.

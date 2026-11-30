@@ -1,4 +1,4 @@
-"""Shared helpers: settings, the folder layout of a work root, running p2reg, small file utilities."""
+"""Shared helpers: settings, the folder layout of a work root, running zlreg, small file utilities."""
 import hashlib
 import json
 import os
@@ -19,7 +19,7 @@ def frames(patients=None):
 
 def load_settings(path=None):
     """configs/settings.json (or the given file); relative paths are relative to the repository."""
-    path = path or os.environ.get('P2_SETTINGS') or os.path.join(REPO, 'configs', 'settings.json')
+    path = path or os.environ.get('ZLREG_SETTINGS') or os.path.join(REPO, 'configs', 'settings.json')
     if not os.path.exists(path):
         sys.exit('settings file not found: %s (copy configs/settings.example.json to configs/settings.json)' % path)
     s = json.load(open(path, encoding='utf-8'))
@@ -94,16 +94,16 @@ class Log:
             self.fh.flush()
 
 
-def run_p2reg(exe, args, cwd, env=None, timeout=None, log_file=None):
-    """Run p2reg.exe in the work root; returns (returncode, seconds, last stdout line)."""
+def run_zlreg(exe, args, cwd, env=None, timeout=None, log_file=None):
+    """Run zlreg.exe in the work root; returns (returncode, seconds, last stdout line)."""
     e = dict(os.environ)
-    e['P2_WORK_ROOT'] = os.path.abspath(cwd)
+    e['ZLREG_WORK_ROOT'] = os.path.abspath(cwd)
     e.update(env or {})
     t0 = time.time()
     r = subprocess.run([exe] + [str(a) for a in args], cwd=cwd, env=e, capture_output=True, text=True, errors='replace', timeout=timeout)
     if log_file:
         with open(log_file, 'a', encoding='utf-8') as fh:
-            fh.write('$ p2reg %s\n%s%s' % (' '.join(str(a) for a in args), r.stdout, r.stderr))
+            fh.write('$ zlreg %s\n%s%s' % (' '.join(str(a) for a in args), r.stdout, r.stderr))
     tail = (r.stdout.strip().splitlines() or [''])[-1]
     return r.returncode, time.time() - t0, tail
 

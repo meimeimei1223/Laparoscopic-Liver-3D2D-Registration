@@ -10,7 +10,7 @@ The depth is predicted on the official distorted image and then undistorted, wit
    cv2.initUndistortRectifyMap(K, dist, None, K, (1920, 1080), CV_32FC1), cv2.remap(..., cv2.INTER_NEAREST, BORDER_CONSTANT 0)
    -> <work>/depth/export/<tag>/<patient>/<frame>/depth_metric.bin (0 = no depth). The registration reads these files.
 Depth files: 'DEPT', width, height, 0 as four little-endian uint32, then width x height float32. <work>/depth/export/<tag>/manifest.json.
-Then every input set gets a byte copy (<work>/depth/<input>/<tag>/..., checked by md5), because p2reg writes a depth-mesh cache next
+Then every input set gets a byte copy (<work>/depth/<input>/<tag>/..., checked by md5), because zlreg writes a depth-mesh cache next
 to the depth files it reads.
 The paper: --tag raw_metric (original weights) and --tag p2v5_s0 --lora ft_p2v5_s0_fold0_lora.pt (models/finetune_depth_lora.py).
 Needs: torch, torchvision, opencv-python, numpy, pillow and the depth_anything_3 package (environment A of models/requirements.txt);

@@ -1,4 +1,4 @@
-# cmdr_engine: the registration engine (objective terms, CMA-ES driver) linked into p2reg.exe.
+# cmdr_engine: the registration engine (objective terms, CMA-ES driver) linked into zlreg.exe.
 cmake_minimum_required(VERSION 3.16)
 project(p2_engine LANGUAGES C CXX)
 set(CMAKE_CXX_STANDARD 17)

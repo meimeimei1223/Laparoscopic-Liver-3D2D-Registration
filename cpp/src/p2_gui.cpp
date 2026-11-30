@@ -63,7 +63,7 @@ static std::string gpuBusy() {
     const unsigned long self = (unsigned long)GetCurrentProcessId();
     char b[512]; while (std::fgets(b, sizeof b, p)) { std::string l = b; std::string lo = l; for (auto& c : lo) c = (char)std::tolower((unsigned char)c);
         if (std::strtoul(l.c_str(), nullptr, 10) == self) continue;
-        if (lo.find("p2reg") != std::string::npos || lo.find("python") != std::string::npos) out += l; }
+        if (lo.find("zlreg") != std::string::npos || lo.find("python") != std::string::npos) out += l; }
     _pclose(p); return out;
 }
 
@@ -119,12 +119,12 @@ static void start(App& a, int what) {
             logLine(a, "initial pose picture rc " + std::to_string(rc));
         } else if (what == 2) {
             std::vector<std::string> c = {a.exe, "row", "ag", "--paths", a.pathsFile, "--input", in, "--depth", dep, "--group", grp, "--out", dir, "--jobs", "4", "--reuse"};
-            logLine(a, "start: p2reg row ag --input " + in + " --depth " + dep + " --group " + grp + " --out " + dir);
+            logLine(a, "start: zlreg row ag --input " + in + " --depth " + dep + " --group " + grp + " --out " + dir);
             const int rc = runCli(c, R + "/" + dir + "/gui_console_ag_" + grp + "_" + stamp("%H%M%S") + ".txt");
             logLine(a, "a_g " + grp + " rc " + std::to_string(rc));
         } else {
             std::vector<std::string> c = {a.exe, "row", "reg", "--paths", a.pathsFile, "--input", in, "--depth", dep, "--arm", arm, "--frame", fr, "--out", dir, "--seed", std::to_string(seed)};
-            logLine(a, "start: p2reg row reg --input " + in + " --depth " + dep + " --arm " + arm + " --frame " + fr + " --seed " + std::to_string(seed) + " --out " + dir);
+            logLine(a, "start: zlreg row reg --input " + in + " --depth " + dep + " --arm " + arm + " --frame " + fr + " --seed " + std::to_string(seed) + " --out " + dir);
             const int rc = runCli(c, R + "/" + dir + "/gui_console_reg_" + pt + "_" + f6 + "_" + stamp("%H%M%S") + ".txt");
             logLine(a, "registration rc " + std::to_string(rc));
             if (rc == 0) {
@@ -151,7 +151,7 @@ static void shot(GLFWwindow* win, const std::string& path) {
 static void ui(App& a) {
     const ImGuiViewport* vp = ImGui::GetMainViewport();
     ImGui::SetNextWindowPos(vp->WorkPos); ImGui::SetNextWindowSize(vp->WorkSize);
-    ImGui::Begin("p2reg gui", nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize);
+    ImGui::Begin("zlreg gui", nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize);
     ImGui::BeginChild("set", ImVec2(400, 0), ImGuiChildFlags_Borders);
     ImGui::TextUnformatted(u8"registration (the same commands as the CLI)");
     auto combo = [&](const char* label, char* buf, size_t n, const std::vector<std::string>& items) {
@@ -246,7 +246,7 @@ static int main_gui(int argc, char** argv) {
     if (!glfwInit()) return 1;
     glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3); glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
     glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE); glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GL_TRUE); glfwWindowHint(GLFW_MAXIMIZED, GLFW_TRUE);
-    GLFWwindow* win = glfwCreateWindow(1600, 1000, "p2reg", nullptr, nullptr); if (!win) return 1;
+    GLFWwindow* win = glfwCreateWindow(1600, 1000, "zlreg", nullptr, nullptr); if (!win) return 1;
     glfwMakeContextCurrent(win); glfwSwapInterval(1); glewExperimental = GL_TRUE; glewInit();
     AppImGuiBoot::init(win);
     while (!glfwWindowShouldClose(win)) {

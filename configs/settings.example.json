@@ -1,6 +1,6 @@
 {
  "work_root": "work",
- "p2reg_exe": "build/bin/p2reg.exe",
+ "zlreg_exe": "build/bin/zlreg.exe",
  "octave_exe": "C:/path/to/octave-11.3.0-w64/mingw64/bin/octave-cli.exe",
  "dataset_dir": "C:/path/to/DatasetEchoLiver",
  "depth_python_exe": "C:/path/to/python.exe"

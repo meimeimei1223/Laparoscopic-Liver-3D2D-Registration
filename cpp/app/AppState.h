@@ -23,7 +23,7 @@ namespace cm {
 #include "Stage3Logic.h"
 namespace cm {
 
-// The work root: P2_WORK_ROOT if set, else the folder given to CMake.
+// The work root: ZLREG_WORK_ROOT if set, else the folder given to CMake.
 inline std::string projectRoot() { return toSlash(p2WorkRoot()); }
 
 }

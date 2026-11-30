@@ -1,5 +1,5 @@
 {
- "note": "C++ settings of p2reg row ag / row reg; every path is relative to the work root.",
+ "note": "C++ settings of zlreg row ag / row reg; every path is relative to the work root.",
  "inputs": {
   "hand": "inputs/hand/DatasetEchoLiver",
   "raw": "inputs/raw/DatasetEchoLiver",

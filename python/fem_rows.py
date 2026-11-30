@@ -1,10 +1,10 @@
 """FEM rows (optional module): BCF-FEM deformation of the liver after a V row, then the tumour STL of the deformed state.
 
-Per frame of the source row: p2reg bcfprep prepare (visible faces, target points; the frame needs at least 200 target points),
-p2reg bcf-fem (200 steps, the state after 200 steps is the result; tau 1.0, beta 0.1,
-nu 0.49), p2reg bcfprep follow (tumour vertices in the deformed state), p2reg stl --deformed. A frame whose preparation fails keeps
+Per frame of the source row: zlreg bcfprep prepare (visible faces, target points; the frame needs at least 200 target points),
+zlreg bcf-fem (200 steps, the state after 200 steps is the result; tau 1.0, beta 0.1,
+nu 0.49), zlreg bcfprep follow (tumour vertices in the deformed state), zlreg stl --deformed. A frame whose preparation fails keeps
 the registration STL (no FEM) and is marked in FEM_LIST.tsv. Output: <work>/fem/<row>/<patient>_<frame>/ and <work>/stl/<row>/.
-Needs p2reg built with the FEM module (external/fem, see docs/FEM.md) and the liver tet meshes <work>/fem/mesh/<patient>/liver_geo.vtu.
+Needs zlreg built with the FEM module (external/fem, see docs/FEM.md) and the liver tet meshes <work>/fem/mesh/<patient>/liver_geo.vtu.
 usage: python python/fem_rows.py --rows bcf_raw bcf_rawauto_raw [--patients echoPt1]
 """
 import argparse
@@ -15,7 +15,7 @@ import subprocess
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # p2repro, also under python -I
-from p2repro.common import PATIENTS, REPO, Log, Work, frames, load_settings, run_p2reg
+from p2repro.common import PATIENTS, REPO, Log, Work, frames, load_settings, run_zlreg
 
 ITERS, SAVE, MAIN = 200, '200', 200
 FEM_ARGS = ['--tau', '1.0', '--beta', '0.1', '--nu', '0.49', '--threads', '8']
@@ -35,8 +35,8 @@ def run_frame(W, exe, row, key, cfg, stem, log):
     prep, tum = fd + '/prep', W.tumor(pt)
     for d in ('', '/follow', '/stl'):
         os.makedirs(W.abs(fd + d), exist_ok=True)
-    out_log = W.abs(fd + '/p2reg_output.txt')
-    rc, _, _ = run_p2reg(exe, ['bcfprep', 'prepare', '--json', run_json, '--pose', pose, '--mesh', 'fem/mesh/%s/liver_geo.vtu' % pt,
+    out_log = W.abs(fd + '/zlreg_output.txt')
+    rc, _, _ = run_zlreg(exe, ['bcfprep', 'prepare', '--json', run_json, '--pose', pose, '--mesh', 'fem/mesh/%s/liver_geo.vtu' % pt,
                                '--liver', '%s/%s/model/liver.obj' % (cfg['inputs'][inp], pt), '--conv-rule', 'r5', '--threads', '8',
                                '--vis-faces', '1', '--gate-min', '200', '--out', prep], W.root, log_file=out_log)
     ok = rc == 0 and os.path.exists(W.abs(prep + '/prepare.json')) and os.path.exists(W.abs(prep + '/volume_surf_vis.off'))
@@ -44,16 +44,16 @@ def run_frame(W, exe, row, key, cfg, stem, log):
         pr = json.load(open(W.abs(prep + '/prepare.json'), encoding='utf-8'))
         ok = str(pr.get('make_bcf_inputs_rc')) == '0' and not pr.get('r6', {}).get('gate_fail')
     if ok:
-        rc, sec, _ = run_p2reg(exe, ['bcf-fem', '--vol', prep + '/volume.off', '--force', prep + '/volume_surf.off', '--vis', prep + '/volume_surf_vis.off',
+        rc, sec, _ = run_zlreg(exe, ['bcf-fem', '--vol', prep + '/volume.off', '--force', prep + '/volume_surf.off', '--vis', prep + '/volume_surf_vis.off',
                                      '--intra', prep + '/tgt_pts.off', '--iters', str(ITERS), '--save-iters', SAVE] + FEM_ARGS + ['--out', fd + '/fem/'],
                                W.root, log_file=out_log)
         state = '%s/fem/iter_%04d/deformed_liver_volumetric.off' % (fd, MAIN)
         ok = rc == 0 and os.path.exists(W.abs(state))
     if ok:
         follow = '%s/follow/tumor_%04d.txt' % (fd, MAIN)
-        rc, _, _ = run_p2reg(exe, ['bcfprep', 'follow', '--volume', prep + '/volume.off', '--deformed', state, '--tumor', tum, '--out', follow], W.root, log_file=out_log)
+        rc, _, _ = run_zlreg(exe, ['bcfprep', 'follow', '--volume', prep + '/volume.off', '--deformed', state, '--tumor', tum, '--out', follow], W.root, log_file=out_log)
         result = '%s/stl/fem_%04d.stl' % (fd, MAIN)
-        rc2, _, _ = run_p2reg(exe, ['stl', '--pose', pose, '--frame', f6, '--tumor', tum, '--deformed', follow, '--out', result], W.root, log_file=out_log)
+        rc2, _, _ = run_zlreg(exe, ['stl', '--pose', pose, '--frame', f6, '--tumor', tum, '--deformed', follow, '--out', result], W.root, log_file=out_log)
         if rc != 0 or rc2 != 0:
             sys.exit('%s %s: follow / STL failed' % (row['id'], key))
     else:
@@ -72,7 +72,7 @@ def main():
     ap.add_argument('--settings')
     a = ap.parse_args()
     S = load_settings(a.settings)
-    W, exe = Work(S['work_root']), S['p2reg_exe']
+    W, exe = Work(S['work_root']), S['zlreg_exe']
     if not has_fem(exe):
         print('the FEM module is not built into %s: FEM rows skipped (docs/FEM.md)' % exe)
         return

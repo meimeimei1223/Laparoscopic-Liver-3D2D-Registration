@@ -4,17 +4,17 @@ The FEM rows of the paper deform the liver after the V registration with BCF-FEM
 Imaging, 2024, https://github.com/zixinyang9109/BCF-FEM) and export the tumour of the deformed liver. BCF-FEM is published without a
 licence, so this repository contains neither its code nor our module around it. The module stays in the git-ignored folder
 `external/fem`; when that folder is absent the application builds and runs without it, `python/fem_rows.py` and
-`python/fem_meshes.py` only print a message, and the FEM commands are missing from `p2reg.exe`. This page describes the module and
+`python/fem_meshes.py` only print a message, and the FEM commands are missing from `zlreg.exe`. This page describes the module and
 its settings so that the FEM rows of the paper can be understood.
 
 ## What the module adds
 
-- `p2reg bcf-fem`: the BCF-FEM solver, compiled from the upstream sources with the changes listed below.
-- `p2reg mesh`: tetrahedral liver meshes. `decimate` reduces the registration model to 6,000 triangles (Open3D 0.19); `build` then
+- `zlreg bcf-fem`: the BCF-FEM solver, compiled from the upstream sources with the changes listed below.
+- `zlreg mesh`: tetrahedral liver meshes. `decimate` reduces the registration model to 6,000 triangles (Open3D 0.19); `build` then
   tetrahedralises it with geogram 1.9 and its TetGen (constrained Delaunay with refinement, `--reduce 1.0 --quality 1.2
   --no-preprocess`, 8 threads); `fallback` copies a stored mesh after checking its md5 (patient 3, whose mesh was made earlier with
-  geogram's random preprocessing step).
-- `p2reg bcfprep`: the solver inputs of a frame (the surface faces visible in the frame, the target points from the depth cloud of the
+  geogram's random preprocessing step; it is not in the data package and is available on request).
+- `zlreg bcfprep`: the solver inputs of a frame (the surface faces visible in the frame, the target points from the depth cloud of the
   registration) and the tumour following (barycentric coordinates of the tumour vertices in the rest mesh, applied to a deformed mesh).
 
 ## Changes to the BCF-FEM sources
@@ -50,7 +50,7 @@ number of steps.
   liver region as it is (as the registration target: no closing and no hole fill of the mask); only the faces visible from the
   camera are matched to them; a frame needs at least 200 target points (no frame of the paper fell below).
 - Tumour: `bcfprep follow` with the barycentric coordinates of the tumour vertices in the rest mesh, applied to the state after
-  200 steps; `p2reg stl --deformed` writes its STL.
+  200 steps; `zlreg stl --deformed` writes its STL.
 - Build: Visual Studio 2022 (MSVC 19.39), `/O2 /Ob2 /arch:AVX2 /openmp /MD`, C++17, Eigen 3.4.0, geogram 1.9 (with TetGen, whose
   own licence restricts use to non-commercial purposes) and Open3D 0.19.0.
   With the module in `external/fem`, CMake also needs `-DP2_OPEN3D_DIR=<open3d-devel-windows-amd64-0.19.0>` (the Open3D devel

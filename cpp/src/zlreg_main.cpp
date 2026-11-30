@@ -21,8 +21,8 @@ int p2_gui_main(int argc, char** argv);
 
 static int usage() {
     std::fprintf(stderr,
-        "p2reg.exe <command> ...\n"
-        "  reg <arguments>    registration of one frame (S1 or V arm); \"p2reg reg\" lists the arguments\n"
+        "zlreg.exe <command> ...\n"
+        "  reg <arguments>    registration of one frame (S1 or V arm); \"zlreg reg\" lists the arguments\n"
         "  row ag|reg ...     the row runner of the paper: group scale a_g, then the registration of one frame\n"
         "  init model|render|view|score|select ...   initial pose (render needs OpenGL 4.5)\n"
         "  stl --pose <json> --frame <f6> --tumor <tumor.obj> --out <file.stl> [--deformed <txt>]   tumour STL of one frame\n"
@@ -41,7 +41,7 @@ int main(int argc, char** argv) {
     const std::string cmd = argv[1];
     if (cmd == "reg") {
         for (int i = 2; i < argc; ++i)
-            if (std::strcmp(argv[i], "--eval-dir") == 0) { std::fprintf(stderr, "p2reg reg: --eval-dir is not allowed (no GT, no TRE)\n"); return 2; }
+            if (std::strcmp(argv[i], "--eval-dir") == 0) { std::fprintf(stderr, "zlreg reg: --eval-dir is not allowed (no GT, no TRE)\n"); return 2; }
         static char run3[] = "--run3";
         std::vector<char*> a;
         a.push_back(argv[0]);
@@ -67,7 +67,7 @@ int main(int argc, char** argv) {
                             return p2bcf_main((int)a.size() - 1, a.data()); }
 #endif
     if (cmd == "version") {
-        std::printf("p2reg  _MSC_FULL_VER %d  _MSVC_LANG %ld  built %s %s\n", _MSC_FULL_VER, (long)_MSVC_LANG, __DATE__, __TIME__);
+        std::printf("zlreg  _MSC_FULL_VER %d  _MSVC_LANG %ld  built %s %s\n", _MSC_FULL_VER, (long)_MSVC_LANG, __DATE__, __TIME__);
         return 0;
     }
     return usage();

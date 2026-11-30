@@ -67,7 +67,7 @@ static Cli parseCli(int argc, char** argv) {
 }
 
 static void usage() {
-    std::printf("p2reg reg --pt <patient> --frame <n> --seed <s> --sessions <n> --dataset <dir> --lines <json> --depth-dir <dir>\n"
+    std::printf("zlreg reg --pt <patient> --frame <n> --seed <s> --sessions <n> --dataset <dir> --lines <json> --depth-dir <dir>\n"
                 "          --init-poses <json> --out <dir> --arm S1|S2 [--threads <n>] [--a-group <a_g>] [--view-mask <png>]\n"
                 "          [--line-mode 3d --combine sum3d --rim-merge 0 --rim-layers <RLF> --line3d-visible 1 --gpu]\n"
                 "          [--cloud-agnostic 0|1] [--cloud-dominant 0|1] [--cma-seed-offset <n>] [--a0-only <json>]\n"

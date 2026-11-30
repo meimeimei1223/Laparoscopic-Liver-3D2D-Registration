@@ -108,7 +108,7 @@ static std::string rowId(const std::string& in, const std::string& ini, const st
 }
 static V binMd5() {
     V m = V::obj(); const fs::path dir = fs::path(selfExe()).parent_path();
-    m.set("p2reg.exe", V::str(md5f(selfExe())));
+    m.set("zlreg.exe", V::str(md5f(selfExe())));
     std::vector<std::string> names; for (auto& e : fs::directory_iterator(dir)) if (e.path().extension() == ".dll") names.push_back(e.path().filename().string());
     std::sort(names.begin(), names.end()); for (auto& n : names) m.set(n, V::str(md5f((dir / n).string())));
     return m;
@@ -188,7 +188,7 @@ static int cmdReg(const Args& a) {
     const std::string sessions = opt(a, "--sessions", std::to_string((long long)at(c.j, "sessions").i));
     const long long cmaOff = std::stoll(opt(a, "--cma-seed-offset", "0"));
     const std::string grp = groupOf(c.j, pt, idx), agp = out + "/ag/ag_" + grp + ".json";
-    if (!exists(agp)) fail("no a_g file " + agp + " (run p2reg row ag first)");
+    if (!exists(agp)) fail("no a_g file " + agp + " (run zlreg row ag first)");
     const V ag = pj::parse(readFile(agp));
     if (ag.get("input")->s != in || ag.get("init")->s != ini || ag.get("depth")->s != dep) fail("a_g file is for another input / init / depth: " + agp);
     const double agv = ag.get("a_g")->num();
@@ -284,7 +284,7 @@ static int cmdReg(const Args& a) {
 static int main_row(int argc, char** argv) {
     try {
         fs::current_path(p2WorkRoot());
-        if (argc < 2) fail("usage: p2reg row ag|reg ...");
+        if (argc < 2) fail("usage: zlreg row ag|reg ...");
         const std::string sub = argv[1]; const Args a = parseArgs(argc, argv, 2);
         if (sub == "ag") return cmdAg(a);
         if (sub == "reg") return cmdReg(a);

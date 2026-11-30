@@ -26,14 +26,14 @@ Other inputs: `tumor/<patient>/tumor.obj` (tumour model, CT mm) and `stems/<pati
 |---|---|---|
 | `depth/export/<tag>/<patient>/<frame>/depth_metric.bin` | `python/depth_export.py` | 16-byte header (`DEPT` as uint32 0x44455054, width, height, 0; little endian) then width x height float32 depth in metres, undistorted (0 = no depth) |
 | `depth/distorted/<tag>/<patient>/<frame>/depth_metric.bin`, `depth/distorted/<tag>/inputs/echoPt3/<frame>_rgb_halved.png` | `python/depth_export.py` | the depth on the distorted image before the undistortion, and the halved patient-3 images the model read |
-| `depth/<set>/<tag>/...` and `depth/<set>/MD5SUMS.txt` | `python/depth_export.py --copy-to` | byte copies per input set (p2reg writes a depth-mesh cache `depth_metric.bin.objcache` next to the file it reads) |
+| `depth/<set>/<tag>/...` and `depth/<set>/MD5SUMS.txt` | `python/depth_export.py --copy-to` | byte copies per input set (zlreg writes a depth-mesh cache `depth_metric.bin.objcache` next to the file it reads) |
 | `rules/dom_<set>.json` | `python/dom_rule.py` | per frame the dominant zone and the line layers of the V arm: `RF` if the zone with the most pixels is ventral right, dorsal right or dorsal central, `LF` if it is ventral left or dorsal left |
-| `init/model/model_<patient>.bin`, `init/tpl/tpl_<patient>.bin` | `p2reg init model`, `render` | model file and the 14,742 rendered templates (binary) |
-| `init/score/<set>/scores_<set>_<patient>_<frame>.bin` | `p2reg init score` | the score of every template in the frame |
+| `init/model/model_<patient>.bin`, `init/tpl/tpl_<patient>.bin` | `zlreg init model`, `render` | model file and the 14,742 rendered templates (binary) |
+| `init/score/<set>/scores_<set>_<patient>_<frame>.bin` | `zlreg init score` | the score of every template in the frame |
 | `init/poses/<set>/refinecand_<patient>_outline_poses.json` | `python/init_poses.py` | initial poses, format below |
-| `reg/<row>/ag/ag_<group>.json` | `p2reg row ag` | group scale a_g = median of the a0 of the frames of the group |
-| `reg/<row>/<arm folder>/s<seed>/<patient>/<frame>_pose.json` | `p2reg row reg` | final pose, format below |
-| `reg/<row>/frame_<patient>_<frame>.json` | `p2reg row reg` | record of the run: settings, command, md5 of every input, per-run values (`sessions`), final values (`result`) and final pose; silhouette rows also `sil_side`, `sil_used` and, for a frame run without the silhouette term, `listed` with the reason |
+| `reg/<row>/ag/ag_<group>.json` | `zlreg row ag` | group scale a_g = median of the a0 of the frames of the group |
+| `reg/<row>/<arm folder>/s<seed>/<patient>/<frame>_pose.json` | `zlreg row reg` | final pose, format below |
+| `reg/<row>/frame_<patient>_<frame>.json` | `zlreg row reg` | record of the run: settings, command, md5 of every input, per-run values (`sessions`), final values (`result`) and final pose; silhouette rows also `sil_side`, `sil_used` and, for a frame run without the silhouette term, `listed` with the reason |
 | `stl/<row>/Patient<N>/<stem>.stl` | `python/stl_export.py` | tumour of the frame in camera space (binary STL, OpenGL axes as the dataset's evaluation expects) |
 
 ## Pose files (`classmatch-candidates`, version 1)

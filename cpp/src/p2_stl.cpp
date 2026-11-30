@@ -28,7 +28,7 @@ int p2_stl_main(int argc, char** argv) {
         else if (s == "--deformed") deformed = need("--deformed");
         else { std::fprintf(stderr, "stl: unknown argument %s\n", s.c_str()); return 2; }
     }
-    if (poseJson.empty() || frame.size() != 6 || tumor.empty() || out.empty()) { std::fprintf(stderr, "usage: p2reg stl --pose <json> --frame <f6> --tumor <tumor.obj> --out <file.stl>\n"); return 2; }
+    if (poseJson.empty() || frame.size() != 6 || tumor.empty() || out.empty()) { std::fprintf(stderr, "usage: zlreg stl --pose <json> --frame <f6> --tumor <tumor.obj> --out <file.stl>\n"); return 2; }
     std::string txt;
     if (!readTextFile(poseJson, txt)) { std::fprintf(stderr, "stl: cannot read %s\n", poseJson.c_str()); return 3; }
     JsonValue jv;

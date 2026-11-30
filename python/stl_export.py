@@ -11,7 +11,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # p2repro, also under python -I
-from p2repro.common import PATIENTS, REPO, Work, frames, load_settings, run_p2reg
+from p2repro.common import PATIENTS, REPO, Work, frames, load_settings, run_zlreg
 
 
 def main():
@@ -21,7 +21,7 @@ def main():
     ap.add_argument('--settings')
     a = ap.parse_args()
     S = load_settings(a.settings)
-    W, exe = Work(S['work_root']), S['p2reg_exe']
+    W, exe = Work(S['work_root']), S['zlreg_exe']
     rows = {r['id']: r for r in json.load(open(os.path.join(REPO, 'configs', 'rows.json'), encoding='utf-8'))['rows']}
     stems = {}
     for pt in a.patients:
@@ -41,9 +41,9 @@ def main():
                 pose, src = os.path.relpath(found[0], W.root).replace(os.sep, '/'), 'pose'
             stl = '%s/Patient%s/%s.stl' % (out, pt[-1], stems[pt][f6])
             os.makedirs(W.abs(os.path.dirname(stl)), exist_ok=True)
-            rc, sec, tail = run_p2reg(exe, ['stl', '--pose', pose, '--frame', f6, '--tumor', W.tumor(pt), '--out', stl], W.root)
+            rc, sec, tail = run_zlreg(exe, ['stl', '--pose', pose, '--frame', f6, '--tumor', W.tumor(pt), '--out', stl], W.root)
             if rc != 0:
-                sys.exit('%s %s: p2reg stl failed (rc %s): %s' % (rid, key, rc, tail))
+                sys.exit('%s %s: zlreg stl failed (rc %s): %s' % (rid, key, rc, tail))
             lines.append('\t'.join((key, stems[pt][f6], src, pose)))
         with open(W.abs(out + '/STL_LIST.tsv'), 'w', encoding='utf-8', newline='\n') as fh:
             fh.write('\n'.join(lines) + '\n')
