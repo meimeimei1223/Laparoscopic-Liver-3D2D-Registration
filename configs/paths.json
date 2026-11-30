@@ -1,0 +1,107 @@
+{
+ "note": "C++ settings of p2reg row ag / row reg; every path is relative to the work root.",
+ "inputs": {
+  "hand": "inputs/hand/DatasetEchoLiver",
+  "raw": "inputs/raw/DatasetEchoLiver",
+  "auto": "inputs/auto/DatasetEchoLiver"
+ },
+ "lines": {
+  "hand": "inputs/hand/lines.json",
+  "raw": "inputs/raw/lines.json",
+  "auto": "inputs/auto/lines.json"
+ },
+ "input_names": {
+  "hand": "hand",
+  "raw": "raw_s0_v5d",
+  "auto": "auto_p2i_s0_v5d"
+ },
+ "init": {
+  "hand": "init/poses/hand",
+  "raw": "init/poses/raw",
+  "auto": "init/poses/auto"
+ },
+ "dom": {
+  "hand": "rules/dom_hand.json",
+  "raw": "rules/dom_raw.json",
+  "auto": "rules/dom_auto.json"
+ },
+ "depth": {
+  "raw": "depth/export/raw_metric",
+  "p2v5_s0": "depth/export/p2v5_s0"
+ },
+ "depth_by_input": {
+  "hand": {
+   "raw": "depth/hand/raw_metric",
+   "p2v5_s0": "depth/hand/p2v5_s0"
+  },
+  "raw": {
+   "raw": "depth/raw/raw_metric",
+   "p2v5_s0": "depth/raw/p2v5_s0"
+  },
+  "auto": {
+   "raw": "depth/auto/raw_metric",
+   "p2v5_s0": "depth/auto/p2v5_s0"
+  }
+ },
+ "sessions": 20,
+ "seed": 20260420,
+ "groups": {
+  "Pt1": [
+   "echoPt1",
+   0,
+   8
+  ],
+  "Pt2a": [
+   "echoPt2",
+   0,
+   10
+  ],
+  "Pt2b": [
+   "echoPt2",
+   10,
+   16
+  ],
+  "Pt2c": [
+   "echoPt2",
+   16,
+   21
+  ],
+  "Pt3": [
+   "echoPt3",
+   0,
+   9
+  ],
+  "Pt4": [
+   "echoPt4",
+   0,
+   8
+  ]
+ },
+ "env": {
+  "CMDR_FULLRMSE_DET": "1"
+ },
+ "env_V": {
+  "CMDR_SNAP_ALL": "1"
+ },
+ "args_S1": [
+  "--arm",
+  "S1",
+  "--threads",
+  "8"
+ ],
+ "args_V": [
+  "--arm",
+  "S2",
+  "--line-mode",
+  "3d",
+  "--combine",
+  "sum3d",
+  "--rim-merge",
+  "0",
+  "--line3d-visible",
+  "1",
+  "--threads",
+  "24",
+  "--gpu"
+ ]
+}

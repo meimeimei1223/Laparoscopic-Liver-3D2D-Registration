@@ -1,0 +1,9 @@
+# Optional FEM module: kept locally, never committed (see docs/FEM.md)
+/external/fem/
+# Build folders, work roots, downloaded dependencies and local settings (top level only)
+/build*/
+/work*/
+/deps/
+/configs/settings.json
+__pycache__/
+*.pyc

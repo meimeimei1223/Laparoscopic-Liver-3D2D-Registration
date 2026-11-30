@@ -1,0 +1,7 @@
+# Environment B (Python 3.12.10): frames of patient 4 (python/prepare_dataset.py --patients echoPt4), conversion of the model outputs
+# (python/build_raw_input.py), and all other python/ steps (rules, initial poses, registration, STL, TRE, FEM rows).
+opencv-python-headless==5.0.0.93
+numpy==2.4.4
+scipy==1.17.1
+scikit-image==0.26.0
+pillow==12.2.0

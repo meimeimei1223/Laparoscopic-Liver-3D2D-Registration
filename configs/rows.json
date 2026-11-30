@@ -1,0 +1,521 @@
+{
+ "note": "rows of the paper. inputs: hand (hand-drawn zones and lines), raw (the zone and line models before fine-tuning), auto (after fine-tuning); depth: raw (Depth Anything 3 metric, original weights), p2v5_s0 (fine-tuned). arm: init = initial pose only, S1 = zone term, V = zone + line terms (layers: dom = the lines of the dominant zone, RLF = all three lines; agn = zone-free cloud; sil = dom: also the silhouette term on the side of the dominant zone), FEM = BCF-FEM after the V row source_row.",
+ "rows": [
+  {
+   "id": "hand_init",
+   "arm": "init",
+   "input": "hand",
+   "init": "hand",
+   "depth": null,
+   "seed": 20260420
+  },
+  {
+   "id": "hand_S1_raw",
+   "arm": "S1",
+   "input": "hand",
+   "init": "hand",
+   "depth": "raw",
+   "seed": 20260420
+  },
+  {
+   "id": "hand_Vdom_raw",
+   "arm": "V",
+   "input": "hand",
+   "init": "hand",
+   "depth": "raw",
+   "seed": 20260420,
+   "layers": "dom"
+  },
+  {
+   "id": "hand_S1_p2v5_s0",
+   "arm": "S1",
+   "input": "hand",
+   "init": "hand",
+   "depth": "p2v5_s0",
+   "seed": 20260420
+  },
+  {
+   "id": "hand_Vdom_p2v5_s0",
+   "arm": "V",
+   "input": "hand",
+   "init": "hand",
+   "depth": "p2v5_s0",
+   "seed": 20260420,
+   "layers": "dom"
+  },
+  {
+   "id": "auto_init",
+   "arm": "init",
+   "input": "auto",
+   "init": "auto",
+   "depth": null,
+   "seed": 20260420
+  },
+  {
+   "id": "auto_S1_raw",
+   "arm": "S1",
+   "input": "auto",
+   "init": "auto",
+   "depth": "raw",
+   "seed": 20260420
+  },
+  {
+   "id": "auto_Vdom_raw",
+   "arm": "V",
+   "input": "auto",
+   "init": "auto",
+   "depth": "raw",
+   "seed": 20260420,
+   "layers": "dom"
+  },
+  {
+   "id": "auto_S1_p2v5_s0",
+   "arm": "S1",
+   "input": "auto",
+   "init": "auto",
+   "depth": "p2v5_s0",
+   "seed": 20260420
+  },
+  {
+   "id": "auto_Vdom_p2v5_s0",
+   "arm": "V",
+   "input": "auto",
+   "init": "auto",
+   "depth": "p2v5_s0",
+   "seed": 20260420,
+   "layers": "dom"
+  },
+  {
+   "id": "hand_S1agn_raw",
+   "arm": "S1",
+   "input": "hand",
+   "init": "hand",
+   "depth": "raw",
+   "seed": 20260420,
+   "agn": true
+  },
+  {
+   "id": "hand_Vagn_raw",
+   "arm": "V",
+   "input": "hand",
+   "init": "hand",
+   "depth": "raw",
+   "seed": 20260420,
+   "layers": "dom",
+   "agn": true
+  },
+  {
+   "id": "hand_VRLF_raw",
+   "arm": "V",
+   "input": "hand",
+   "init": "hand",
+   "depth": "raw",
+   "seed": 20260420,
+   "layers": "RLF"
+  },
+  {
+   "id": "hand_S1agn_p2v5_s0",
+   "arm": "S1",
+   "input": "hand",
+   "init": "hand",
+   "depth": "p2v5_s0",
+   "seed": 20260420,
+   "agn": true
+  },
+  {
+   "id": "hand_Vagn_p2v5_s0",
+   "arm": "V",
+   "input": "hand",
+   "init": "hand",
+   "depth": "p2v5_s0",
+   "seed": 20260420,
+   "layers": "dom",
+   "agn": true
+  },
+  {
+   "id": "hand_VRLF_p2v5_s0",
+   "arm": "V",
+   "input": "hand",
+   "init": "hand",
+   "depth": "p2v5_s0",
+   "seed": 20260420,
+   "layers": "RLF"
+  },
+  {
+   "id": "auto_S1agn_raw",
+   "arm": "S1",
+   "input": "auto",
+   "init": "auto",
+   "depth": "raw",
+   "seed": 20260420,
+   "agn": true
+  },
+  {
+   "id": "auto_Vagn_raw",
+   "arm": "V",
+   "input": "auto",
+   "init": "auto",
+   "depth": "raw",
+   "seed": 20260420,
+   "layers": "dom",
+   "agn": true
+  },
+  {
+   "id": "auto_VRLF_raw",
+   "arm": "V",
+   "input": "auto",
+   "init": "auto",
+   "depth": "raw",
+   "seed": 20260420,
+   "layers": "RLF"
+  },
+  {
+   "id": "auto_S1agn_p2v5_s0",
+   "arm": "S1",
+   "input": "auto",
+   "init": "auto",
+   "depth": "p2v5_s0",
+   "seed": 20260420,
+   "agn": true
+  },
+  {
+   "id": "auto_Vagn_p2v5_s0",
+   "arm": "V",
+   "input": "auto",
+   "init": "auto",
+   "depth": "p2v5_s0",
+   "seed": 20260420,
+   "layers": "dom",
+   "agn": true
+  },
+  {
+   "id": "auto_VRLF_p2v5_s0",
+   "arm": "V",
+   "input": "auto",
+   "init": "auto",
+   "depth": "p2v5_s0",
+   "seed": 20260420,
+   "layers": "RLF"
+  },
+  {
+   "id": "hand_Vdom_raw_s20270420",
+   "arm": "V",
+   "input": "hand",
+   "init": "hand",
+   "depth": "raw",
+   "seed": 20270420,
+   "layers": "dom"
+  },
+  {
+   "id": "hand_Vdom_raw_s20280420",
+   "arm": "V",
+   "input": "hand",
+   "init": "hand",
+   "depth": "raw",
+   "seed": 20280420,
+   "layers": "dom"
+  },
+  {
+   "id": "hand_Vdom_p2v5_s0_s20270420",
+   "arm": "V",
+   "input": "hand",
+   "init": "hand",
+   "depth": "p2v5_s0",
+   "seed": 20270420,
+   "layers": "dom"
+  },
+  {
+   "id": "hand_Vdom_p2v5_s0_s20280420",
+   "arm": "V",
+   "input": "hand",
+   "init": "hand",
+   "depth": "p2v5_s0",
+   "seed": 20280420,
+   "layers": "dom"
+  },
+  {
+   "id": "auto_Vdom_raw_s20270420",
+   "arm": "V",
+   "input": "auto",
+   "init": "auto",
+   "depth": "raw",
+   "seed": 20270420,
+   "layers": "dom"
+  },
+  {
+   "id": "auto_Vdom_raw_s20280420",
+   "arm": "V",
+   "input": "auto",
+   "init": "auto",
+   "depth": "raw",
+   "seed": 20280420,
+   "layers": "dom"
+  },
+  {
+   "id": "auto_Vdom_p2v5_s0_s20270420",
+   "arm": "V",
+   "input": "auto",
+   "init": "auto",
+   "depth": "p2v5_s0",
+   "seed": 20270420,
+   "layers": "dom"
+  },
+  {
+   "id": "auto_Vdom_p2v5_s0_s20280420",
+   "arm": "V",
+   "input": "auto",
+   "init": "auto",
+   "depth": "p2v5_s0",
+   "seed": 20280420,
+   "layers": "dom"
+  },
+  {
+   "id": "bcf_raw",
+   "arm": "FEM",
+   "input": "hand",
+   "init": "hand",
+   "depth": "raw",
+   "seed": 20260420,
+   "source_row": "hand_Vdom_raw"
+  },
+  {
+   "id": "bcf_p2v5_s0",
+   "arm": "FEM",
+   "input": "hand",
+   "init": "hand",
+   "depth": "p2v5_s0",
+   "seed": 20260420,
+   "source_row": "hand_Vdom_p2v5_s0"
+  },
+  {
+   "id": "bcf_auto_raw",
+   "arm": "FEM",
+   "input": "auto",
+   "init": "auto",
+   "depth": "raw",
+   "seed": 20260420,
+   "source_row": "auto_Vdom_raw"
+  },
+  {
+   "id": "bcf_auto_p2v5_s0",
+   "arm": "FEM",
+   "input": "auto",
+   "init": "auto",
+   "depth": "p2v5_s0",
+   "seed": 20260420,
+   "source_row": "auto_Vdom_p2v5_s0"
+  },
+  {
+   "id": "raw_init",
+   "arm": "init",
+   "input": "raw",
+   "init": "raw",
+   "depth": null,
+   "seed": 20260420
+  },
+  {
+   "id": "raw_S1_raw",
+   "arm": "S1",
+   "input": "raw",
+   "init": "raw",
+   "depth": "raw",
+   "seed": 20260420
+  },
+  {
+   "id": "raw_Vdom_raw",
+   "arm": "V",
+   "input": "raw",
+   "init": "raw",
+   "depth": "raw",
+   "seed": 20260420,
+   "layers": "dom"
+  },
+  {
+   "id": "raw_S1agn_raw",
+   "arm": "S1",
+   "input": "raw",
+   "init": "raw",
+   "depth": "raw",
+   "seed": 20260420,
+   "agn": true
+  },
+  {
+   "id": "raw_Vagn_raw",
+   "arm": "V",
+   "input": "raw",
+   "init": "raw",
+   "depth": "raw",
+   "seed": 20260420,
+   "layers": "dom",
+   "agn": true
+  },
+  {
+   "id": "raw_VRLF_raw",
+   "arm": "V",
+   "input": "raw",
+   "init": "raw",
+   "depth": "raw",
+   "seed": 20260420,
+   "layers": "RLF"
+  },
+  {
+   "id": "raw_Vdom_raw_s20270420",
+   "arm": "V",
+   "input": "raw",
+   "init": "raw",
+   "depth": "raw",
+   "seed": 20270420,
+   "layers": "dom"
+  },
+  {
+   "id": "raw_Vdom_raw_s20280420",
+   "arm": "V",
+   "input": "raw",
+   "init": "raw",
+   "depth": "raw",
+   "seed": 20280420,
+   "layers": "dom"
+  },
+  {
+   "id": "bcf_rawauto_raw",
+   "arm": "FEM",
+   "input": "raw",
+   "init": "raw",
+   "depth": "raw",
+   "seed": 20260420,
+   "source_row": "raw_Vdom_raw"
+  },
+  {
+   "id": "raw_S1_p2v5_s0",
+   "arm": "S1",
+   "input": "raw",
+   "init": "raw",
+   "depth": "p2v5_s0",
+   "seed": 20260420
+  },
+  {
+   "id": "raw_Vdom_p2v5_s0",
+   "arm": "V",
+   "input": "raw",
+   "init": "raw",
+   "depth": "p2v5_s0",
+   "seed": 20260420,
+   "layers": "dom"
+  },
+  {
+   "id": "raw_S1agn_p2v5_s0",
+   "arm": "S1",
+   "input": "raw",
+   "init": "raw",
+   "depth": "p2v5_s0",
+   "seed": 20260420,
+   "agn": true
+  },
+  {
+   "id": "raw_Vagn_p2v5_s0",
+   "arm": "V",
+   "input": "raw",
+   "init": "raw",
+   "depth": "p2v5_s0",
+   "seed": 20260420,
+   "layers": "dom",
+   "agn": true
+  },
+  {
+   "id": "raw_VRLF_p2v5_s0",
+   "arm": "V",
+   "input": "raw",
+   "init": "raw",
+   "depth": "p2v5_s0",
+   "seed": 20260420,
+   "layers": "RLF"
+  },
+  {
+   "id": "raw_Vdom_p2v5_s0_s20270420",
+   "arm": "V",
+   "input": "raw",
+   "init": "raw",
+   "depth": "p2v5_s0",
+   "seed": 20270420,
+   "layers": "dom"
+  },
+  {
+   "id": "raw_Vdom_p2v5_s0_s20280420",
+   "arm": "V",
+   "input": "raw",
+   "init": "raw",
+   "depth": "p2v5_s0",
+   "seed": 20280420,
+   "layers": "dom"
+  },
+  {
+   "id": "bcf_rawauto_p2v5_s0",
+   "arm": "FEM",
+   "input": "raw",
+   "init": "raw",
+   "depth": "p2v5_s0",
+   "seed": 20260420,
+   "source_row": "raw_Vdom_p2v5_s0"
+  },
+  {
+   "id": "hand_VdomSilDom_raw",
+   "arm": "V",
+   "input": "hand",
+   "init": "hand",
+   "depth": "raw",
+   "seed": 20260420,
+   "layers": "dom",
+   "sil": "dom"
+  },
+  {
+   "id": "hand_VdomSilDom_p2v5_s0",
+   "arm": "V",
+   "input": "hand",
+   "init": "hand",
+   "depth": "p2v5_s0",
+   "seed": 20260420,
+   "layers": "dom",
+   "sil": "dom"
+  },
+  {
+   "id": "raw_VdomSilDom_raw",
+   "arm": "V",
+   "input": "raw",
+   "init": "raw",
+   "depth": "raw",
+   "seed": 20260420,
+   "layers": "dom",
+   "sil": "dom"
+  },
+  {
+   "id": "raw_VdomSilDom_p2v5_s0",
+   "arm": "V",
+   "input": "raw",
+   "init": "raw",
+   "depth": "p2v5_s0",
+   "seed": 20260420,
+   "layers": "dom",
+   "sil": "dom"
+  },
+  {
+   "id": "auto_VdomSilDom_raw",
+   "arm": "V",
+   "input": "auto",
+   "init": "auto",
+   "depth": "raw",
+   "seed": 20260420,
+   "layers": "dom",
+   "sil": "dom"
+  },
+  {
+   "id": "auto_VdomSilDom_p2v5_s0",
+   "arm": "V",
+   "input": "auto",
+   "init": "auto",
+   "depth": "p2v5_s0",
+   "seed": 20260420,
+   "layers": "dom",
+   "sil": "dom"
+  }
+ ]
+}

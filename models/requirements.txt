@@ -1,0 +1,10 @@
+torch==2.5.1
+transformers==5.7.0
+huggingface_hub==1.12.2
+safetensors==0.7.0
+albumentations==2.0.8
+opencv-python-headless==4.13.0.92
+numpy==2.2.6
+scipy==1.15.3
+scikit-image==0.25.2
+pillow==12.1.1
