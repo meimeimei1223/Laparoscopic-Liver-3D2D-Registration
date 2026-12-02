@@ -1,7 +1,7 @@
 # FEM rows (optional module, not published)
 
 The FEM rows of the paper deform the liver after the V registration with BCF-FEM (Z. Yang et al., IEEE Transactions on Medical
-Imaging, 2024, https://github.com/zixinyang9109/BCF-FEM) and export the tumour of the deformed liver. BCF-FEM is published without a
+Imaging, 2025, https://github.com/zixinyang9109/BCF-FEM) and export the tumour of the deformed liver. BCF-FEM is published without a
 licence, so this repository contains neither its code nor our module around it. The module stays in the git-ignored folder
 `external/fem`; when that folder is absent the application builds and runs without it, `python/fem_rows.py` and
 `python/fem_meshes.py` only print a message, and the FEM commands are missing from `zlreg.exe`. This page describes the module and
