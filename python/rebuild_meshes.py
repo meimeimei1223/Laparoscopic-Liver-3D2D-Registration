@@ -15,7 +15,7 @@ vertices, so the data package holds, per patient, meshes/<patient>/rebuild.json 
 - obj_md5: md5 of the paper's OBJ; the rebuild stops if the result differs.
 The rebuild uses integers only: a coordinate is written as the shortest plain decimal of (base + offset) x 1e-8 ('-' sign, no
 exponent, no trailing zero, '0' before the point). The file holds no absolute coordinate; the shape comes from the user's own STL.
-usage: python python/rebuild_meshes.py --dataset <dataset_dir> --meshes <package>/meshes --out <folder>   (writes <out>/<patient>/liver.obj)
+usage: python python/rebuild_meshes.py --dataset <dataset_dir> --meshes data_package/meshes --out <folder>   (writes <out>/<patient>/liver.obj)
        python python/rebuild_meshes.py --make <paper liver.obj> --stl <Liver.stl> --patient echoPt1 --to <rebuild.json>   (how the files were made)
 """
 import argparse
@@ -117,7 +117,7 @@ def make(obj_path, stl_path, patient):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--dataset', help='dataset_dir (the folder that holds Dataset_v1p0)')
-    ap.add_argument('--meshes', help='<package>/meshes with <patient>/rebuild.json')
+    ap.add_argument('--meshes', help='data_package/meshes with <patient>/rebuild.json')
     ap.add_argument('--out')
     ap.add_argument('--make')
     ap.add_argument('--stl')

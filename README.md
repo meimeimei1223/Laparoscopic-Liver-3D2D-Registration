@@ -20,10 +20,10 @@ same code with the same settings.
 
 ## Not included
 
-- No file derived from the dataset. The scripts make the frames, intrinsics and models from the official download. A separate data
-  package holds only our own annotation files: the 2D annotation of the 46 frames, the 3D annotation of the liver models, and the
-  files that rebuild the paper's reduced liver meshes from the official STL (vertex indices and offsets, no coordinates); it is
-  shared once the dataset authors agree. [docs/DATA.md](docs/DATA.md) gives the origin of every file.
+- No file derived from the dataset. The scripts make the frames, intrinsics and models from the official download.
+  [data_package/](data_package/) holds only our own annotation files: the 2D annotation of the 46 frames, the 3D annotation of the
+  liver models, and the files that rebuild the paper's reduced liver meshes from the official STL (vertex indices and offsets, no
+  coordinates). [docs/DATA.md](docs/DATA.md) gives the origin of every file.
 - No model weights and no model outputs. [models/](models/) holds the training and prediction code of the zone and line models
   (trained on L3D-2K with our six-zone surface labels, Zenodo https://doi.org/10.5281/zenodo.24125640, and fine-tuned on
   P2I-LReg). The trained weights, and their outputs on the 46 frames that the rows with predicted labels (raw, auto) need, are
@@ -55,7 +55,7 @@ output; it can also be set at run time with the environment variable `ZLREG_WORK
 
 1. Copy `configs/settings.example.json` to `configs/settings.json` and fill in the paths.
 2. Build the inputs in the work root: frames and rebuilt liver models (`python/prepare_dataset.py`) -> undistortion of the hand
-   annotation of the data package and of the model outputs (`python/undistort_zones_lines.py`) -> input layout
+   annotation in `data_package/` and of the model outputs (`python/undistort_zones_lines.py`) -> input layout
    (`python/build_hand_input.py`, `python/build_raw_input.py`); depth (`python/depth_export.py`) -> registration, as listed step by
    step in [docs/REPRODUCE.md](docs/REPRODUCE.md).
 3. Graphical interface: `build/bin/zlreg.exe gui` (see [docs/GUI.md](docs/GUI.md)).
@@ -79,8 +79,8 @@ external/   place of the optional FEM module (git-ignored)
 The code of this repository is released under the MIT licence ([LICENSE](LICENSE)); the vendored third-party code keeps its own
 licence ([THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)). Outputs of the automatic zone and line models and any model weights are
 licensed under CC BY-NC 4.0, because their training data (L3D-2K, our six-zone surface labels for L3D-2K and P2I-LReg) are CC BY-NC.
-The data package ([docs/DATA.md](docs/DATA.md)) holds only our annotation files and is released under the GNU GPL v3; if you use it,
-cite the dataset (Rabbani et al., 2022, below) as well.
+The annotation files in [data_package/](data_package/) are released under the GNU GPL v3 ([data_package/LICENSE](data_package/LICENSE));
+if you use them, cite the dataset (Rabbani et al., 2022, below) as well.
 
 ## Citation
 

@@ -19,12 +19,12 @@ the work root and never overwrites an existing output. **A** and **B** are the t
 }
 ```
 
-## 1. Inputs (from the official download and the data package)
+## 1. Inputs (from the official download and `data_package/`)
 
 ```
-A: python python/prepare_dataset.py --meshes <package>/meshes --patients echoPt1 echoPt2 echoPt3
-B: python python/prepare_dataset.py --meshes <package>/meshes --patients echoPt4
-B: python python/undistort_zones_lines.py --json <package>/hand --out <work>/export/hand_undistorted
+A: python python/prepare_dataset.py --meshes data_package/meshes --patients echoPt1 echoPt2 echoPt3
+B: python python/prepare_dataset.py --meshes data_package/meshes --patients echoPt4
+B: python python/undistort_zones_lines.py --json data_package/hand --out <work>/export/hand_undistorted
 B: python python/build_hand_input.py --undistorted <work>/export/hand_undistorted --set hand
 B: python python/undistort_zones_lines.py --json <predictions>/raw --out <work>/export/raw_undistorted
 B: python python/undistort_zones_lines.py --json <predictions>/auto --out <work>/export/auto_undistorted
@@ -33,12 +33,12 @@ B: python python/build_raw_input.py --undistorted <work>/export/auto_undistorted
 ```
 
 `prepare_dataset.py` makes the frames from the official images (patient 3 halved with `cv2.INTER_AREA`) and rebuilds the reduced
-liver models of patients 1, 3 and 4 from the official `Liver.stl` and `<package>/meshes/<patient>/rebuild.json`
+liver models of patients 1, 3 and 4 from the official `Liver.stl` and `data_package/meshes/<patient>/rebuild.json`
 (`python/rebuild_meshes.py`). The rebuild needs only Python and stops if an STL or a result differs from the paper's. To check the
 rebuild on its own:
 
 ```
-B: python python/rebuild_meshes.py --dataset <dataset_dir> --meshes <package>/meshes --out <folder>
+B: python python/rebuild_meshes.py --dataset <dataset_dir> --meshes data_package/meshes --out <folder>
 ```
 
 | patient | official `Liver.stl` (md5) | rebuilt `liver.obj` (md5) |
@@ -49,7 +49,7 @@ B: python python/rebuild_meshes.py --dataset <dataset_dir> --meshes <package>/me
 
 (Patient 2 uses the dataset mesh as it is, re-written by Open3D: `model/liver.obj` md5 `1e5add0effdb3133bfdf708fdd4e33ca`.)
 
-The hand annotation of the package (`<package>/hand`) was drawn on the official distorted frames (patient 3 halved first);
+The hand annotation (`data_package/hand`) was drawn on the official distorted frames (patient 3 halved first);
 `undistort_zones_lines.py --json` undistorts the zones and the line points. The rows with predicted labels need the outputs of the
 zone and line models: `raw` (models trained on L3D-2K) and `auto` (fine-tuned on P2I-LReg, `models/finetune_p2i.py`). They are not
 in the data package; `<predictions>` stands for the folder of these outputs, available from the authors on request together with

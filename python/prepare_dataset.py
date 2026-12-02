@@ -17,8 +17,8 @@ byte for byte from the official Liver.stl and the rebuild files of the data pack
 --meshes <folder>/<patient>/rebuild.json); the 3D annotation labels.json of every patient comes from the data package as well.
 Output: <work>/inputs/<set>/DatasetEchoLiver/<patient>/{<frame>/rgb.png, <frame>/K.txt, model/liver.obj, model/labels.json,
 frame_stems.txt}, <work>/stems/<patient>/frame_stems.txt, <work>/tumor/<patient>/tumor.obj, <work>/models/<patient>/.
-usage: python python/prepare_dataset.py --meshes <package>/meshes --patients echoPt1 echoPt2 echoPt3   (OpenCV 4.13.0, open3d 0.19.0)
-       python python/prepare_dataset.py --meshes <package>/meshes --patients echoPt4                     (OpenCV 5.0.0)
+usage: python python/prepare_dataset.py --meshes data_package/meshes --patients echoPt1 echoPt2 echoPt3   (OpenCV 4.13.0, open3d 0.19.0)
+       python python/prepare_dataset.py --meshes data_package/meshes --patients echoPt4                     (OpenCV 5.0.0)
 """
 import argparse
 import json

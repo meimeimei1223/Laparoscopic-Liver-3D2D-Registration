@@ -17,13 +17,14 @@ al., 2022, https://doi.org/10.1080/21681163.2021.1997642). The scripts read:
 Use the download as it is for `dataset_dir`: `python/tre_patients.py` runs `Evaluation.m` with `Code_v1p0` on the Octave path, so an
 extra file there (for example a `jsondecode.m` that shadows Octave's own) changes or breaks the run.
 
-## 2. The data package
+## 2. The data package (`data_package/`)
 
-The data package holds only our own annotation files: the 2D annotation of the 46 frames, the 3D annotation of the liver models,
-and the files that rebuild the paper's reduced liver meshes from the official STL. It holds no image, mesh or other file made from
-the dataset's data, and it is released under the GNU GPL v3; if you use it, cite the dataset (Rabbani et al., 2022) as well.
+The folder [data_package/](../data_package/) holds only our own annotation files: the 2D annotation of the 46 frames, the 3D
+annotation of the liver models, and the files that rebuild the paper's reduced liver meshes from the official STL. It holds no
+image, mesh or other file made from the dataset's data, and it is released under the GNU GPL v3 (`data_package/LICENSE`); if you use
+it, cite the dataset (Rabbani et al., 2022) as well. `data_package/MANIFEST.json` and `SHA256SUMS.txt` list every file.
 
-| path in the package | content | origin |
+| path in `data_package/` | content | origin |
 |---|---|---|
 | `meshes/<patient>/rebuild.json` (patients 1, 3, 4) | how to rebuild the reduced liver model of the registration from the official `Liver.stl`: for every vertex, the index of a vertex of the STL and an integer offset (units of 1e-8 mm), the triangles, the md5 of the STL and of the result; no coordinates | the paper's models were made by quadric decimation to 20,000 triangles with Open3D 0.19 on Ubuntu; Open3D on Windows gives other vertex positions, and the 3D annotation belongs to these vertices. Made with `python/rebuild_meshes.py --make` |
 | `meshes/<patient>/labels.json` | 3D annotation of the reduced models: zone of every vertex (`labels_region`), rim and falciform paths and the falciform and gallbladder-bed vertices (vertex indices), the class labels and colours of the annotation tool | our annotation |
@@ -72,9 +73,9 @@ The paper's files were made with two Python environments; using the same version
 | B | frames of patient 4 (re-undistorted later), conversion of the model outputs, all other steps | Python 3.12.10, opencv-python-headless 5.0.0.93, numpy 2.4.4, scipy 1.17.1, scikit-image 0.26.0, pillow 12.2.0 |
 
 ```
-A: python python/prepare_dataset.py --meshes <package>/meshes --patients echoPt1 echoPt2 echoPt3
-B: python python/prepare_dataset.py --meshes <package>/meshes --patients echoPt4
-B: python python/undistort_zones_lines.py --json <package>/hand --out <work>/export/hand_undistorted
+A: python python/prepare_dataset.py --meshes data_package/meshes --patients echoPt1 echoPt2 echoPt3
+B: python python/prepare_dataset.py --meshes data_package/meshes --patients echoPt4
+B: python python/undistort_zones_lines.py --json data_package/hand --out <work>/export/hand_undistorted
 B: python python/build_hand_input.py --undistorted <work>/export/hand_undistorted --set hand
 B: python python/undistort_zones_lines.py --json <predictions>/raw --out <work>/export/raw_undistorted
 B: python python/undistort_zones_lines.py --json <predictions>/auto --out <work>/export/auto_undistorted
@@ -85,7 +86,7 @@ B: python python/build_raw_input.py --undistorted <work>/export/auto_undistorted
 - `prepare_dataset.py` writes the input set `frames` (undistorted frames, `K.txt`, the reduced liver model rebuilt from the official
   STL, with its annotation), `stems/` (frame index to dataset name, used to name the STL files), `tumor/` and `models/`
   (full-resolution OBJ files). The patient-4 frames of the paper were re-undistorted later with OpenCV 5.0.0.
-- The hand files of the package and the model outputs (`<predictions>`, on request) were made on the official distorted frames;
+- The hand files of `data_package/` and the model outputs (`<predictions>`, on request) were made on the official distorted frames;
   `undistort_zones_lines.py --json` undistorts the zones and the line points. With the weights, the model outputs can be made again
   instead:
   `B: python python/export_frames.py`, then

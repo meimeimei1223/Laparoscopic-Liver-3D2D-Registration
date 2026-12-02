@@ -3,7 +3,7 @@ models/export_zones_lines.py.
 
 All 2D inputs of the paper are made on the official distorted 1920 x 1080 frames. For patient 3, the official 3840 x 2160 image is
 first halved with cv2.resize(..., (1920, 1080), interpolation=cv2.INTER_AREA).
-- --json <package>/hand, or the model outputs raw/ and auto/ (available on request): one file <patient>__<frame>.json per
+- --json data_package/hand, or the model outputs raw/ and auto/ (available on request): one file <patient>__<frame>.json per
   frame with the zones and lines on the distorted frame: zone_rle (run-length code of the 1920 x 1080 zone map in row order,
   [value, count, value, count, ...]; zones 0-5, 255 = not liver), mask_rle (the same for the liver mask, 1 = liver; not read
   here) and lines ({layer: {"absent", "lines"}}, polylines in distorted pixels). The hand files are the annotation tool's own
@@ -21,7 +21,7 @@ Camera of a patient: K = the K of the dataset camera file x 1920 / its image wid
   to 3 decimals. Points that fall outside the frame are kept and counted. The gallbladder layer is left empty.
 Output in <out>: <patient>/<frame>_zone.png and <frame>_mask.png (undistorted), lines.json (undistorted points),
 lines_distorted.json (the same polylines before undistortion) and report.json (counts per frame).
-usage: python python/undistort_zones_lines.py --json <package>/hand --out <folder>
+usage: python python/undistort_zones_lines.py --json data_package/hand --out <folder>
        python python/undistort_zones_lines.py --export <export folder made on the distorted frames> --out <folder> [--save-json <folder>]
 """
 import argparse

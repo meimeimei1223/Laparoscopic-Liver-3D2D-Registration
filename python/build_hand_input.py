@@ -1,12 +1,12 @@
 """Builds the hand input set from the hand annotation of the data package, undistorted by python/undistort_zones_lines.py.
 
-The hand annotation (<package>/hand/<patient>__<frame>.json) was drawn on the distorted frames; python/undistort_zones_lines.py
---json <package>/hand --out <folder> gives per frame <patient>/<frame>_zone.png (liver zones 0-5 on the undistorted frame, 255 =
+The hand annotation (data_package/hand/<patient>__<frame>.json) was drawn on the distorted frames; python/undistort_zones_lines.py
+--json data_package/hand --out <folder> gives per frame <patient>/<frame>_zone.png (liver zones 0-5 on the undistorted frame, 255 =
 not liver) and lines.json (layers sil_R, sil_L, lig, rim_R, rim_L: {"absent", "lines"}, points in undistorted pixels).
 label_gt.png = the zone image as it is; mask.png = 255 where the label is <= 5, else 0; lines.json = the lines of every frame
 (points as given, none clipped or dropped), with the gallbladder layer empty. rgb.png, K.txt, the models and frame_stems.txt come
 from a base input set (python/prepare_dataset.py).
-usage: python python/build_hand_input.py --undistorted <output of python/undistort_zones_lines.py --json <package>/hand> --set hand [--base frames]
+usage: python python/build_hand_input.py --undistorted <output of python/undistort_zones_lines.py --json data_package/hand> --set hand [--base frames]
 """
 import argparse
 import json
@@ -27,7 +27,7 @@ DESCRIPTION = {'sil_R': 'silhouette, right', 'sil_L': 'silhouette, left', 'lig':
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('--undistorted', required=True, help='output folder of python/undistort_zones_lines.py --json <package>/hand')
+    ap.add_argument('--undistorted', required=True, help='output folder of python/undistort_zones_lines.py --json data_package/hand')
     ap.add_argument('--set', required=True)
     ap.add_argument('--base', default='frames')
     ap.add_argument('--settings')
