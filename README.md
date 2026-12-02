@@ -58,7 +58,9 @@ output; it can also be set at run time with the environment variable `ZLREG_WORK
    annotation in `data_package/` and of the model outputs (`python/undistort_zones_lines.py`) -> input layout
    (`python/build_hand_input.py`, `python/build_raw_input.py`); depth (`python/depth_export.py`) -> registration, as listed step by
    step in [docs/REPRODUCE.md](docs/REPRODUCE.md).
-3. Graphical interface: `build/bin/zlreg.exe gui` (see [docs/GUI.md](docs/GUI.md)).
+3. Graphical interface: `build/bin/zlreg.exe gui` (see [docs/GUI.md](docs/GUI.md)): from your own files (frame images, camera,
+   model and its 3D annotation, 2D annotation, depth; `zlreg source`) or from the prepared work root, through the templates
+   (`zlreg init`), the initial pose and the registration, button by button.
    Command line: the scripts in `python/` or `zlreg row ag|reg` directly.
 
 ## Layout

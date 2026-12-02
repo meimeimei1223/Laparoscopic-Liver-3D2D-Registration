@@ -23,6 +23,8 @@
 #include "OrderAlign.h"
 #include "Md5.h"
 #include <algorithm>
+#include <filesystem>
+#include <thread>
 
 namespace cm {
 std::shared_ptr<cmdr::mm::GenGpu>& line3dGenGpu3();
@@ -64,6 +66,34 @@ Pose poseFromMmMat(const cmdr::mm::Mat4f& M) {
     Pose P; P.s = 1.0;
     for (int r = 0; r < 3; ++r) { for (int c = 0; c < 3; ++c) P.R[r * 3 + c] = M.at(r, c); P.t[r] = M.at(r, 3); }
     return P;
+}
+// zlreg gui step mode. --search-log <dir>: after every search, <dir>/search_<k>.json with the E values of the search, the kept flag
+// and the kept pose (rigid R, t as in the final pose file, and the scale a of the depth cloud); search_0.json = the initial pose.
+// --search-gate <dir>: before search k the run waits for <dir>/go_<k> (or ends on <dir>/stop). Neither changes a computed value;
+// the paper's commands do not use them.
+// With the line term (arm V), E of the keep decision = the cloud term (e_acc) + the line term: e_before_mm, e_after_mm (the best
+// candidate of the search: its e_acc + its line term), e_kept_mm and the line terms line_before_mm / line_kept_mm.
+static void writeSearchSnap(const std::string& dir, int k, const char* kind, const cmdr::mm::SessionLine* Ln, const Pose* P, double a, double sigma,
+                            double lineRmse, double a0, const cmdr::mm::ExtraLine* X = nullptr) {
+    std::error_code ec; std::filesystem::create_directories(dir, ec);
+    auto g = [](double v) { return std::isfinite(v) ? fmt("%.17g", v) : std::string("null"); };
+    std::string s = fmt("{\"search\": %d, \"kind\": \"%s\"", k, kind);
+    if (Ln) s += fmt(", \"e_acc_before_mm\": %s, \"e_acc_after_mm\": %s, \"e_acc_kept_mm\": %s, \"accepted\": %s, \"improved\": %s, \"sigma_kept\": %s, \"rmse_cloud_after_mm\": %s, \"seconds\": %s",
+                     jnum(Ln->eAccBefore).c_str(), jnum(Ln->eAccAfter).c_str(), jnum(Ln->eAccState).c_str(), Ln->accepted ? "true" : "false", Ln->improved ? "true" : "false",
+                     jnum(Ln->sigmaKept).c_str(), jnum(Ln->rmseAfterMm).c_str(), jnum(Ln->seconds).c_str());   // the format of the run record
+    if (Ln && X) s += fmt(", \"e_before_mm\": %s, \"e_after_mm\": %s, \"e_kept_mm\": %s, \"line_before_mm\": %s, \"line_kept_mm\": %s", jnum(X->eBefore).c_str(),
+                          jnum(Ln->improved ? Ln->eAccAfter + X->bestRunD : X->eBefore).c_str(), jnum(X->eAfter).c_str(), jnum(X->d0).c_str(), jnum(X->dAfter).c_str());
+    s += fmt(", \"line_rmse_mm\": %s, \"a\": %s, \"sigma_total\": %s, \"a0\": %s", g(lineRmse).c_str(), g(a).c_str(), g(sigma).c_str(), g(a0).c_str());
+    if (P) s += fmt(", \"R\": [[%s, %s, %s], [%s, %s, %s], [%s, %s, %s]], \"t\": [%s, %s, %s]", g(P->R[0]).c_str(), g(P->R[1]).c_str(), g(P->R[2]).c_str(), g(P->R[3]).c_str(),
+                    g(P->R[4]).c_str(), g(P->R[5]).c_str(), g(P->R[6]).c_str(), g(P->R[7]).c_str(), g(P->R[8]).c_str(), g(P->t[0]).c_str(), g(P->t[1]).c_str(), g(P->t[2]).c_str());
+    s += "}\n";
+    const std::string fn = dir + "/search_" + std::to_string(k) + ".json", tmp = fn + ".tmp";
+    { std::ofstream f(tmp, std::ios::binary); f << s; }
+    std::filesystem::rename(tmp, fn, ec);
+}
+static bool waitSearchGate(const std::string& dir, int k) {
+    const std::string go = dir + "/go_" + std::to_string(k), stop = dir + "/stop";
+    for (;;) { if (fileExists(go)) return true; if (fileExists(stop)) return false; std::this_thread::sleep_for(std::chrono::milliseconds(20)); }
 }
 Pose poseFromBridgeMat(const eb::Mat4f& M) {
     Pose P; P.s = 1.0;
@@ -1008,7 +1038,15 @@ int run3(const Run3Args& A) {
 
     const bool l3dSnapAll = [] { const char* e = std::getenv("CMDR_SNAP_ALL"); return e && std::strcmp(e, "1") == 0; }();
     auto l3dSnapWanted = [&](int s) { return l3dSnapAll || s == 1 || s == 2 || s == 3 || s == 5 || s == 10 || s == 20 || s == 50 || s == 100 || s == A.sessions; };
-    const bool ok = !s2 ? eb::runMmRefine(P, S, A.sessions, onLine, &cancel, R, stlPath, &tumorFaces, lr.originalLiverDiagMm)
+    bool searchStopped = false;
+    auto searchHook = [&](const cmdr::mm::SessionLine& Ln, const cmdr::mm::Pose* Pq, double lineRmse, const cmdr::mm::ExtraLine* X) {
+        if (!A.searchLog.empty()) { const Pose Pr = Pq ? poseFromMmMat(Pq->rigid) : Pose(); writeSearchSnap(A.searchLog, Ln.session, "search", &Ln, Pq ? &Pr : nullptr, Pq ? Pq->a : std::nan(""), Pq ? Pq->sigmaTotal : std::nan(""), lineRmse, a0, X); }
+        if (!A.searchGate.empty() && Ln.session < A.sessions && !waitSearchGate(A.searchGate, Ln.session + 1)) { searchStopped = true; cancel = true; }
+    };
+    auto onLineS1 = [&](const cmdr::mm::SessionLine& Ln) { onLine(Ln); searchHook(Ln, nullptr, std::nan(""), nullptr); };
+    if (!A.searchLog.empty()) writeSearchSnap(A.searchLog, 0, "initial", nullptr, &poseInit, a0, 1.0, std::nan(""), a0);
+    if (!A.searchGate.empty() && !waitSearchGate(A.searchGate, 1)) return fail("stopped by the window before search 1");
+    const bool ok = !s2 ? eb::runMmRefine(P, S, A.sessions, onLineS1, &cancel, R, stlPath, &tumorFaces, lr.originalLiverDiagMm)
                   : line3d ? runMmRefineHook3(P, S, A.sessions, (A.line3dMute && silTerm) ? std::shared_ptr<const cmdr::mm::ExtraTerm>(silTerm) : l3dVis ? std::shared_ptr<const cmdr::mm::ExtraTerm>(l3dVis) : std::shared_ptr<const cmdr::mm::ExtraTerm>(l3dTerm), hookCombine3(l3dCombine),     [&](const cmdr::mm::SessionLine& Ln, const cmdr::mm::ExtraLine& X, const cmdr::mm::Pose& Pq) {
         onLine(Ln);
         RimTraj3 rt = rimTrajFrom3(X); rt.session = Ln.session; rimTraj.push_back(rt);
@@ -1028,6 +1066,7 @@ int run3(const Run3Args& A) {
             L.add(fmt("[run3]   sil3D after run %d: RMSE_sil3D %.4f mm (n %ld, mean %.3f, max %.2f, contour segments %d)  RMSE_line3D %.4f  RMSE_cloud %.4f  E = %.4f mm  (D = line3D + sil3D = %.4f, ExtraLine dAfter %.4f)",
                       Ln.session, sd.rmse, sd.n, sd.mean, sd.max, sd.segs, d.rmse, Ln.rmseAfterMm, Ln.rmseAfterMm + d.rmse + sd.rmse, d.rmse + sd.rmse, X.dAfter));
         }
+        searchHook(Ln, &Pq, d.rmse, &X);
     }, &cancel, R, xtraj, stlPath, &tumorFaces, lr.originalLiverDiagMm, A.line3dMute ? std::shared_ptr<cmdr::sil3d::Sil3dTerm>() : silTerm)
                         : runMmRefineRim3(P, S, A.sessions, rimTerm, rimO.combine, [&](const cmdr::mm::SessionLine& Ln, const cmdr::mm::ExtraLine& X, const cmdr::mm::Pose& Pq) {
         onLine(Ln);
@@ -1038,12 +1077,14 @@ int run3(const Run3Args& A) {
             const std::string png = joinPath(runDir, fmt("%s_rim_s%03d.png", frame6.c_str(), Ln.session));
             if (writeRimOverlayPng3(png, fi.rgb, fi.W, fi.H, ov, fmt("%s f%d S2%s r=%g session %d D_rim=%.3f RMSE=%.4f mm", pt.c_str(), A.frame, A.combine.c_str(), A.rimR, Ln.session, ov.D, Ln.rmseAfterMm))) rimPngs.push_back(png);
         }
+        searchHook(Ln, &Pq, X.dAfter, &X);
     }, &cancel, R, xtraj, stlPath, &tumorFaces, lr.originalLiverDiagMm);
     r.engineSeconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - tEng).count();
     ses.reset();
     {
         for (const char* n : {"pc_metric_pinhole_masked.obj", "pc_metric_pinhole_masked.mtl"}) { const std::string f = joinPath(workDir, n); if (fileExists(f)) std::remove(f.c_str()); }
     }
+    if (searchStopped) return fail("stopped by the window after search " + std::to_string(r.traj.size()));
     if (!ok) return fail("runMmRefine: " + (R.err.empty() ? std::string("failed") : R.err));
     if (R.stlPath.empty() && !r4NoEval) return fail("tumour STL not written: " + R.err);
     r.stlPath = R.stlPath; r.stlScale = R.stlScale; r.sceneDiagMm = R.sceneDiagMm;

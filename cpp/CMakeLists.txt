@@ -41,6 +41,8 @@ add_executable(zlreg
     ${CMAKE_SOURCE_DIR}/src/p2_stl.cpp
     ${CMAKE_SOURCE_DIR}/src/p2_row.cpp
     ${CMAKE_SOURCE_DIR}/src/p2_gui.cpp
+    ${CMAKE_SOURCE_DIR}/src/gui/zl_gui.cpp
+    ${CMAKE_SOURCE_DIR}/src/zl_source.cpp
     ${CMAKE_SOURCE_DIR}/src/p2_init_gl.cpp
     ${IMGUI_DIR}/imgui.cpp ${IMGUI_DIR}/imgui_draw.cpp ${IMGUI_DIR}/imgui_tables.cpp ${IMGUI_DIR}/imgui_widgets.cpp
     ${IMGUI_DIR}/backends/imgui_impl_glfw.cpp ${IMGUI_DIR}/backends/imgui_impl_opengl3.cpp
@@ -57,7 +59,10 @@ target_include_directories(zlreg PRIVATE
 target_compile_definitions(zlreg PRIVATE GLEW_STATIC _USE_MATH_DEFINES NOMINMAX _CRT_SECURE_NO_WARNINGS
     CMDR_PROJECT_ROOT="${CMDR_ROOT}")
 target_link_directories(zlreg PRIVATE ${ZLREG_WIN_DEPS}/lib)
-target_link_libraries(zlreg PRIVATE opengl32 glew32s glfw3_mt gdi32 user32 shell32)
+target_link_libraries(zlreg PRIVATE opengl32 glew32s glfw3_mt gdi32 user32 shell32 ole32 uuid)
+find_package(OpenCV 4.13.0 EXACT REQUIRED)   # zlreg source: the undistortion of the frames and of the 2D annotation
+target_include_directories(zlreg PRIVATE ${OpenCV_INCLUDE_DIRS})
+target_link_libraries(zlreg PRIVATE ${OpenCV_LIBS})
 add_dependencies(zlreg cmdr_engine)
 target_link_libraries(zlreg PRIVATE p2_view p2_init)
 add_custom_command(TARGET zlreg POST_BUILD

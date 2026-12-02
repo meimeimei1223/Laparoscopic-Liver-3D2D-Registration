@@ -187,12 +187,22 @@ static int cmdReg(const Args& a) {
     const long long seed = std::stoll(opt(a, "--seed", std::to_string((long long)at(c.j, "seed").i)));
     const std::string sessions = opt(a, "--sessions", std::to_string((long long)at(c.j, "sessions").i));
     const long long cmaOff = std::stoll(opt(a, "--cma-seed-offset", "0"));
-    const std::string grp = groupOf(c.j, pt, idx), agp = out + "/ag/ag_" + grp + ".json";
-    if (!exists(agp)) fail("no a_g file " + agp + " (run zlreg row ag first)");
-    const V ag = pj::parse(readFile(agp));
-    if (ag.get("input")->s != in || ag.get("init")->s != ini || ag.get("depth")->s != dep) fail("a_g file is for another input / init / depth: " + agp);
+    const std::string grp = groupOf(c.j, pt, idx);
+    // manual runs of zlreg gui only (not the paper's rows): --init-file <json> (frames[f6][0] = the start pose) and --a-group-value <a>
+    // (the scale of the depth at the start) replace the initial-pose file and the a_g file of the row; the record says manual.
+    const std::string initFile = opt(a, "--init-file", ""), agValue = opt(a, "--a-group-value", "");
+    const bool manual = !initFile.empty() || !agValue.empty();
+    std::string agp = out + "/ag/ag_" + grp + ".json"; V ag;
+    if (!agValue.empty()) {
+        ag = V::obj(); ag.set("input", V::str(in)); ag.set("init", V::str(ini)); ag.set("depth", V::str(dep)); ag.set("a_g", V::number(std::stod(agValue)));
+        ag.set("a_g_arg", V::str(agValue)); ag.set("frames", V::arr()); ag.set("excluded", V::arr()); agp = "(manual a_g " + agValue + ")";
+    } else {
+        if (!exists(agp)) fail("no a_g file " + agp + " (run zlreg row ag first)");
+        ag = pj::parse(readFile(agp));
+        if (ag.get("input")->s != in || ag.get("init")->s != ini || ag.get("depth")->s != dep) fail("a_g file is for another input / init / depth: " + agp);
+    }
     const double agv = ag.get("a_g")->num();
-    const std::string initJson = c.initDir + "/refinecand_" + pt + "_outline_poses.json";
+    const std::string initJson = initFile.empty() ? c.initDir + "/refinecand_" + pt + "_outline_poses.json" : initFile;
     std::string L;
     if (arm == "V") {
         if (layers == "dom") {
@@ -211,6 +221,10 @@ static int cmdReg(const Args& a) {
     if (domcloud) { cmd.push_back("--cloud-dominant"); cmd.push_back("1"); }
     cmd.push_back("--a-group"); cmd.push_back(ag.get("a_g_arg")->s);
     if (cmaOff != 0) { cmd.push_back("--cma-seed-offset"); cmd.push_back(std::to_string(cmaOff)); }
+    // zlreg gui step mode only (not used by the paper's rows): per-search record files and the wait before each search
+    const std::string slog = opt(a, "--search-log", ""), sgate = opt(a, "--search-gate", "");
+    if (!slog.empty()) { cmd.push_back("--search-log"); cmd.push_back(slog); }
+    if (!sgate.empty()) { cmd.push_back("--search-gate"); cmd.push_back(sgate); }
     for (auto& x : cmd) if (x == "--eval-dir" || x == "--no-tre") fail("--eval-dir / --no-tre in a command");
     std::vector<std::string> env = cfgEnv(c.j, "env"); if (arm == "V") for (auto& e : cfgEnv(c.j, "env_V")) env.push_back(e);
     for (auto& e : a.env) env.push_back(e);
@@ -245,6 +259,7 @@ static int cmdReg(const Args& a) {
     V s = V::obj(); s.set("input", V::str(in)); s.set("input_name", V::str(c.inName)); s.set("init", V::str(ini)); s.set("depth", V::str(dep)); s.set("arm", V::str(arm));
     s.set("layers", V::str(L)); s.set("agn", V::boolean(agn)); s.set("domcloud", V::boolean(domcloud)); s.set("seed", V::integer(seed));
     s.set("sessions", V::str(sessions)); s.set("cma_seed_offset", V::integer(cmaOff));
+    if (manual) { s.set("manual", V::boolean(true)); s.set("init_file", V::str(initJson)); s.set("a_g_value", V::str(ag.get("a_g_arg")->s)); }
     if (sil) { s.set("sil", V::str("dom")); s.set("sil_side", V::str(silSide)); s.set("sil_used", V::boolean(silUsed)); }
     r.set("settings", s); if (!listed.empty()) r.set("listed", V::str(listed));
     r.set("command", strList(cmdRun)); r.set("env", strList(env)); r.set("rc", V::integer(rc)); r.set("seconds", V::number(secs));

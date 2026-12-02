@@ -499,6 +499,44 @@ int cmd_select(const Args& a) {
     return 0;
 }
 
+// GUI view (read only, writes nothing): one template as init-score saw it for one frame. Reads the template's record from the
+// template file (header + one record, no other template), then the same preprocess / cut_template / crop128 as cmd_score:
+// reg128 = zones of the 128 x 128 crop (-1 = none, 0..4), bits128 = the five line masks of the crop (bit c = LKEYS[c]),
+// box3 = the crop square (cx, cy, half) in template-grid pixels, status = the cut status (0 = scored). The template's own map
+// (W x H grid of DIV px, zone in bits 0-2, 7 = none, line k in bit 3 + k) and its pose (R 9, t 3, Z, u, v) are copied out as well.
+int template_view(const std::string& modelPath, const std::string& tplPath, int id, const std::string& frameDir, int8_t* reg128, uint8_t* bits128,
+                  double* box3, int* status, uint8_t* map, int mapCap, int* Wo, int* Ho, double* head15) {
+    if (id < 0 || id >= NTPL) fail("template id outside the grid");
+    const Model6 M = read_model(modelPath);
+    std::FILE* f = std::fopen(tplPath.c_str(), "rb"); if (!f) fail("cannot open " + tplPath);
+    TplFileHead fh{}; rd(f, &fh, 1);
+    if (std::memcmp(fh.magic, TPL_MAGIC, 8) != 0) { std::fclose(f); fail("not an init template file: " + tplPath); }
+    if (fh.scale != DIV || fh.W != M.W / DIV || fh.H != M.H / DIV || fh.n != NTPL) { std::fclose(f); fail("template file does not match the model / grid"); }
+    const size_t rec = sizeof(TplHead) + (size_t)fh.W * (size_t)fh.H;
+    if (_fseeki64(f, (long long)sizeof(TplFileHead) + (long long)rec * id, SEEK_SET) != 0) { std::fclose(f); fail("seek failed in " + tplPath); }
+    TplHead h{}; rd(f, &h, 1); std::vector<uint8_t> mp((size_t)fh.W * fh.H); rd(f, mp.data(), mp.size()); std::fclose(f);
+    *Wo = fh.W; *Ho = fh.H;
+    if (map && mapCap >= (int)mp.size()) std::memcpy(map, mp.data(), mp.size());
+    for (int k = 0; k < 9; ++k) head15[k] = h.R[k];
+    for (int k = 0; k < 3; ++k) head15[9 + k] = h.t[k];
+    head15[12] = h.Z; head15[13] = h.u; head15[14] = h.v;
+    *status = h.status; box3[0] = box3[1] = box3[2] = 0;
+    for (int p = 0; p < RES * RES; ++p) { reg128[p] = -1; bits128[p] = 0; }
+    if (h.status != 0) return 0;
+    const double K4[4] = {Ks4(M, 0), Ks4(M, 1), Ks4(M, 2), Ks4(M, 3)};
+    const Pre P = preprocess(M, mp.data(), fh.W, fh.H, K4, h.R, h.t, 1);
+    const cv::Mat vs = reduce_valid(frame_view(frameDir).valid, fh.W, fh.H);
+    const Cut C = cut_template(P, vs);
+    *status = C.status; box3[0] = C.box.cx; box3[1] = C.box.cy; box3[2] = C.box.half;
+    if (C.status != 0) return 0;
+    for (int p = 0; p < RES * RES; ++p) {
+        reg128[p] = (int8_t)C.crop.reg.data[p];
+        uint8_t b = 0; for (int c = 0; c < 5; ++c) if (C.crop.l[c].data[p]) b |= (uint8_t)(1u << c);
+        bits128[p] = b;
+    }
+    return 0;
+}
+
 int main_init(int argc, char** argv) {
     try {
         const std::string cmd = argv[1]; const Args a = parse_args(argc, argv);

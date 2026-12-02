@@ -23,7 +23,7 @@ using namespace cm;
 struct Cli {
     bool bad = false; std::string badWhat;
     bool run3 = false; std::string pt = "echoPt3", arm = "S1", out3; int frame = 0, seed = 20260420, sessions = 100, threads = 24;
-    std::string r4Dataset, r4Lines, r4Depth, initPoses, a0Only, viewMask;
+    std::string r4Dataset, r4Lines, r4Depth, initPoses, a0Only, viewMask, searchLog, searchGate;
     std::string lineMode = "3d", combine = "a", rimLayers = "RLF"; bool combineGiven = false, rimMerge = false, line3dVisible = true, gpu = false;
     bool cloudAgn = false, cloudDom = false; double aGroup = 0; long cmaSeedOffset = 0;
     bool sil3d = false, sil3dHand = false, sil3dDist2d = false; int silSide = -1;
@@ -53,6 +53,8 @@ static Cli parseCli(int argc, char** argv) {
         else if (s == "--gpu") c.gpu = true;
         else if (s == "--cloud-agnostic") { const std::string v = need(i, "--cloud-agnostic 0|1"); if (v != "0" && v != "1") { c.bad = true; c.badWhat = "--cloud-agnostic 0|1"; } c.cloudAgn = v == "1"; }
         else if (s == "--cloud-dominant") { const std::string v = need(i, "--cloud-dominant 0|1"); if (v != "0" && v != "1") { c.bad = true; c.badWhat = "--cloud-dominant 0|1"; } c.cloudDom = v == "1"; }
+        else if (s == "--search-log") c.searchLog = need(i, "--search-log <dir>");
+        else if (s == "--search-gate") c.searchGate = need(i, "--search-gate <dir>");
         else if (s == "--a-group") { c.aGroup = std::atof(need(i, "--a-group")); if (!(c.aGroup > 0)) { c.bad = true; c.badWhat = "--a-group <mm/m > 0>"; } }
         else if (s == "--a0-only") c.a0Only = need(i, "--a0-only");
         else if (s == "--view-mask") c.viewMask = need(i, "--view-mask");
@@ -92,7 +94,7 @@ int main(int argc, char** argv) {
         ra.sil3dRimR = 30.0; ra.sil3dRimL = 5.0; ra.sil3dBack = true;
         ra.sil3dHand = cli.sil3dHand;
         ra.sil3dFov = false; ra.sil3dDist2d = cli.sil3dDist2d;
-        ra.initPoses = cli.initPoses;
+        ra.initPoses = cli.initPoses; ra.searchLog = cli.searchLog; ra.searchGate = cli.searchGate;
         ra.aGroup = (float)cli.aGroup; ra.a0Only = cli.a0Only; ra.viewMask = cli.viewMask; ra.cmaSeedOffset = (uint32_t)cli.cmaSeedOffset;
         ra.r4Dataset = cli.r4Dataset; ra.r4Lines = cli.r4Lines; ra.r4DepthDir = cli.r4Depth; ra.r4EvalDir = ""; ra.r4NoTre = false;
         ra.optimiseScale = true; ra.a0Fixed = 0.0f; ra.scaleRangeLo = 0.0f; ra.scaleRangeHi = 0.0f; ra.scalePriorKappa = 0.0f; ra.cloudDominant = cli.cloudDom; ra.cloudClasses = ""; ra.cloudAgnostic = cli.cloudAgn; ra.sil3dSide = cli.silSide; ra.line3dMute = false;

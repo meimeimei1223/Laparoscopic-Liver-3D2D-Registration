@@ -41,6 +41,7 @@ struct Run3Args {
     bool sil3dFov = false, sil3dDist2d = false;
 
     std::string initPoses;
+    std::string searchLog, searchGate;   // zlreg gui step mode: per-search record files / wait for <dir>/go_<k> before search k (no effect on the result)
     std::string r4Dataset, r4Lines, r4DepthDir, r4EvalDir; bool r4NoTre = false;
     int sil3dSide = -1;
     bool line3dMute = false;
