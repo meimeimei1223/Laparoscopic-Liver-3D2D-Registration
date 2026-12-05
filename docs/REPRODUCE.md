@@ -93,7 +93,9 @@ ventral right, dorsal right or dorsal central, left ridge and falciform (`LF`) f
 B: python python/register.py --rows hand_Vdom_raw raw_Vdom_raw auto_Vdom_raw hand_Vdom_p2v5_s0 raw_Vdom_p2v5_s0 auto_Vdom_p2v5_s0 ...
 ```
 
-`configs/rows.json` lists every row of the paper (input set, initial pose, arm, options, seed). Each row first computes the group
+`configs/rows.json` lists the rows of the paper (input set, initial pose, arm, options, seed), except two comparison
+configurations: zone-agnostic matching with both ridges and the falciform ligament, and the same configuration with silhouette
+terms for both sides. Each row first computes the group
 scale a_g of each frame group (`zlreg row ag`), then registers every frame (`zlreg row reg`). A V frame takes about 1.5 minutes on
 an RTX 4070; the V arm uses the GPU only for the line visibility, with results equal to the CPU path. The VdomSilDom rows add the
 silhouette term on the side of the dominant zone; a frame without a silhouette line on that side, or whose line gives no point with

@@ -29,6 +29,8 @@ same code with the same settings.
   P2I-LReg). The trained weights, and their outputs on the 46 frames that the rows with predicted labels (raw, auto) need, are
   available on request.
 - No BCF-FEM code (it has no licence). The FEM rows need a module that is not published ([docs/FEM.md](docs/FEM.md)).
+- No rows for two comparison configurations of the paper: zone-agnostic matching with both ridges and the falciform ligament, and
+  the same configuration with silhouette terms for both sides. `configs/rows.json` lists all other rows of the paper.
 
 ## Requirements
 
